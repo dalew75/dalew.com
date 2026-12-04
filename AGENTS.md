@@ -86,6 +86,12 @@ the preview and this branch reaches main:
 5. Check from outside: `ssh -p 2222 dalew.com now`, and one work-with-me request reaching the owner's notifications.
 Then remove the test copy (above).
 
+**On the preview slot (2026-12-04):** `dalew-ssh-preview` now runs from `~/apps/slots/dalew-preview` against :3012 (data
+`~/data/dalew-preview`, host key still `~/data/dalew-sshtest/ssh_host_ed25519_key`). site-preview passes only
+`NEXT_PUBLIC_*` keys to the build, so the "$ ssh" tab on the preview needs a hand rebuild in that folder with
+`DALEW_SSH_COMMAND="ssh -J fairyboo.art -p 2222 hi@localhost"`, then `pm2 reload dalew-website-preview`; a new
+`site-preview` run drops the tab again.
+
 ## Projects (picked in Admin)
 
 The site shows the projects the owner ticks and orders in Admin → "Pick and order projects…" (`projects.json` in the
