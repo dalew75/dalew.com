@@ -7,16 +7,15 @@ export const metadata: Metadata = {
 
 export default function NowPage() {
   return (
-    <>
-      <header>
-        <h1><Link href="/">Dale Wiggins</Link></h1>
-        <h1>What I&apos;m doing now</h1>
-        {/* <img src="https://media.discordapp.net/attachments/1091871776830652428/1103388714572452011/fpw3_cartoon_sketch_on_hand_holding_a_ballpoint_pen_to_an_open__d12ccf0a-2e3f-4188-aad9-1231dfd325ec.png?width=697&height=697" alt="Your Image" className="header-image"> */}
-      </header>
-      
-      <section>
+    <div className="wrap page">
+      <h1 className="page-title">What I&apos;m doing now</h1>
+      <p className="notice">
+        This page was written in spring 2023 and a fresh one is on its way. For what I&apos;m building today, see{' '}
+        <Link href="/#making">what I&apos;m making</Link>.
+      </p>
+      <section className="prose">
         <h2>Entering the public sphere of the internet</h2>
-        <p>
+        <div>
           <ul>
             <li>
               <strong>Relaunching personal website: </strong> What you see here is the first version I&apos;ve had of my personal website since the early 2000s or so.  Ever since joining the professional world, 
@@ -30,10 +29,10 @@ export default function NowPage() {
               like to take advantage of my services and apps I plan to launch.
             </li>
           </ul>
-        </p>
+        </div>
 
         <h2>Dev Projects</h2>
-        <p>
+        <div>
           <ul>
             <li>
               <strong>Multiple Personality Bot: </strong> Making a Discord and telegram bot that can impersonate any famous celebrity/figure, past or present
@@ -57,7 +56,7 @@ export default function NowPage() {
               summaries.  It&apos;s a work in progress, but it&apos;s getting better.
             </li>
           </ul>
-        </p>
+        </div>
 
         <h2>AI Art</h2>
 
@@ -99,6 +98,6 @@ export default function NowPage() {
           </li>
         </ul>
       </section>
-    </>
+    </div>
   );
 }

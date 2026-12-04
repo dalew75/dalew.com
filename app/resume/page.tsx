@@ -50,12 +50,10 @@ export default function ResumePage() {
   const markdown = readResume();
   if (!markdown) notFound();
   return (
-    <>
-      <header>
-        <h1><Link href="/">Dale Wiggins</Link></h1>
-        <p><EmailLink /></p>
-      </header>
-      <main className="resume">{render(markdown)}</main>
-    </>
+    <div className="wrap page">
+      <h1 className="page-title">Dale Wiggins</h1>
+      <p><EmailLink /> · <Link href="/">dalew.com</Link></p>
+      <div className="resume prose">{render(markdown)}</div>
+    </div>
   );
 }
