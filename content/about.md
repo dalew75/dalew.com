@@ -1,9 +1,9 @@
 ---
 title: About Dale
-description: Dale Wiggins has built software for 25+ years and now makes games, AI assistants and tools near Boston. Off the keyboard: baseball, volleyball, tennis.
+description: Dale Wiggins has built software for 25+ years and now makes AI assistants, apps and tools near Boston.
 ---
 ## The short version
-I'm Dale. I've been building software since the late '90s, and these days I build what I want to exist: games my friends play, AI helpers that run my day, and tools that take the busywork off someone's plate.
+I'm Dale. I've been building software since the late '90s, and these days I build what I want to exist: AI helpers that run my day, apps my friends use, and tools that take the busywork off someone's plate.
 
 ## How I got here
 - **The '90s:** I started at the University of Miami in architecture, switched to computer science at UMass Dartmouth, and got my first web jobs drawing and coding websites.

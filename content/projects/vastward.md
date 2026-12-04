@@ -5,9 +5,10 @@ blurb: An original 3D space exploration game that runs in your browser. Fly out,
 status: Invite-only beta
 state: beta
 kind: games
-featured: true
+featured: false
 tags: game, 3D, WebGL, browser
-order: 1
+order: 8
+repo: starflight
 ---
 ## The idea
 A space game you can play in a browser tab, no install: launch from Lantern Station, scan planets, land, mine them by rover and on foot, and sell what you find to pay for a ship that can reach further.

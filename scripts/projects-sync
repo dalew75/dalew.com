@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Sync the project list + live-site screenshots to the site (see bin/projects-sync.mjs).
+#   scripts/projects-sync --preview --live      (also --local, --no-shots)
+exec node "$(dirname "$0")/../bin/projects-sync.mjs" "$@"

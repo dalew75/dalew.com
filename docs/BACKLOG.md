@@ -28,7 +28,7 @@ Nothing goes to prod before the owner approves a preview (AGENTS.md).
 - DW-15 Read the new About, Now and project texts for anything to correct
 
 ## Next
-- DW-20 Screenshots on project pages (scrubbed: no hostnames, ports or private data)
+- DW-20 Screenshots on project pages: public live sites only, via `scripts/projects-sync`. Done
 - DW-21 /updates page + new-release notice from docs/whats-new.md (whats-new package)
 - DW-22 /notes + /rss.xml (build logs, "how I work with AI")
 - DW-23 `npm run share <slug>`: LinkedIn, X and Instagram drafts (no auto-posting)
@@ -36,6 +36,12 @@ Nothing goes to prod before the owner approves a preview (AGENTS.md).
 - DW-25 Profile copy pack: same photo, bio and link on X, LinkedIn, Instagram, GitHub, Substack
 - DW-26 After launch: Google Search Console (verify, submit sitemap), test shared links, add to site-check runs
 - DW-27 ESLint config so `npm run lint` runs non-interactively
+- DW-30 Admin: keep the original photo (admin-only link), public copy 256 px. Done
+- DW-31 Work With Me request form (Guided + Terminal tabs) → owner notifications via nats-bridge, saved in leads.jsonl, listed in Admin. Done; needs the owner's bridge token (`bin/bridge-token dalew-contact …`) to notify
+- DW-32 Projects picked and ordered in Admin from the synced project list (`scripts/projects-sync`), thumbnails, generated pages. Done
+- DW-33 Header social icons (X, LinkedIn, Facebook, Instagram, Substack, GitHub; footer same order). Done
+- DW-34 Sports downplayed: About bullets only; games moved behind apps and AI everywhere. Done
+- DW-35 Write-ups (content/projects/<slug>.md, `repo:` field) for picked projects that only have a generated page
 - DW-28 If a third site needs owner admin, move the admin-link/session code into a shared package
-- DW-29 Live nginx: apply `client_max_body_size 4m` and the `/admin/` no-log block from droplet `nginx/dalew-website`
+- DW-29 Live nginx: apply `client_max_body_size 25m` and the `/admin/` no-log block from droplet `nginx/dalew-website`
   (sudo; at go-live)

@@ -3,7 +3,7 @@ import { SITE } from '@/lib/seo';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Dale Wiggins: games, AI helpers and tools',
+    name: 'Dale Wiggins: AI helpers, apps and tools',
     short_name: 'dalew',
     description: SITE.description,
     start_url: '/',

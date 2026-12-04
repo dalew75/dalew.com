@@ -46,7 +46,7 @@ export function ogCard({ label, title, subtitle, state, photo }: Card) {
             ) : null}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', padding: '18px 28px', borderTop: `2px solid ${C.line}`, fontSize: 24, color: C.muted }}>
-            <div style={{ display: 'flex' }}>Dale Wiggins · games, AI helpers and tools</div>
+            <div style={{ display: 'flex' }}>Dale Wiggins · AI helpers, apps and tools</div>
             {state ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto', color: stateColor, border: `2px solid ${stateColor}`, borderRadius: 999, padding: '4px 16px', textTransform: 'uppercase', fontSize: 20 }}>
                 <div style={{ width: 10, height: 10, borderRadius: 5, background: stateColor }} />

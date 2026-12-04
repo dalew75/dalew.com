@@ -5,9 +5,12 @@ blurb: Share your daily word-puzzle results with friends, with no spoilers until
 status: Playing with friends
 state: live
 kind: games
-featured: true
+featured: false
 tags: game, social, PWA
-order: 2
+order: 7
+repo: wordle-plus
+link: https://boatie.devheap.com
+linkLabel: Open Boatie
 ---
 ## The idea
 My friends and I post our daily word and grouping puzzle scores every morning. The group chat kept spoiling answers, so I built a place for it.

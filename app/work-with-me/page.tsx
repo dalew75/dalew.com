@@ -1,4 +1,4 @@
-import EmailLink from '@/components/EmailLink';
+import ContactForm from '@/components/ContactForm';
 import JsonLd from '@/components/JsonLd';
 import { PERSON, abs, breadcrumbs, pageMeta } from '@/lib/seo';
 
@@ -53,7 +53,7 @@ export default function WorkWithMePage() {
       />
       <div className="page-head">
         <p className="eyebrow">// work with me</p>
-        <h1>Tell me the problem. I&apos;ll build the thing that fixes it.</h1>
+        <h1>Work with me</h1>
         <p>
           Small business, side project, or a chore that eats your week: I build practical tools and AI helpers that take
           the busywork off your plate, so you can work smarter and grow.
@@ -66,6 +66,16 @@ export default function WorkWithMePage() {
           <li><strong>I build a small first version</strong><span>Something you can use in days, so we learn fast and cheap.</span></li>
           <li><strong>We grow it together</strong><span>Keep what works, add what&apos;s next, and you own all of it.</span></li>
         </ol>
+      </section>
+
+      <section className="section" id="request" style={{ paddingTop: 0 }}>
+        <div className="section-head">
+          <div>
+            <p className="eyebrow">// start here</p>
+            <h2>Tell me what you need</h2>
+          </div>
+        </div>
+        <ContactForm />
       </section>
 
       <section className="section two">
@@ -99,13 +109,10 @@ export default function WorkWithMePage() {
         ))}
       </section>
 
-      <section className="band">
-        <div>
-          <h2>Let&apos;s talk</h2>
-          <p>Write to me at <EmailLink /> or message me on LinkedIn. I answer every note.</p>
-        </div>
-        <a className="btn btn-primary" href="https://www.linkedin.com/in/dalewiggins/" target="_blank" rel="noopener noreferrer" data-ga="generate_lead" data-ga-type="contact" data-ga-id="linkedin">Message on LinkedIn ↗</a>
-      </section>
+      <p className="cf-alt">
+        Prefer LinkedIn?{' '}
+        <a href="https://www.linkedin.com/in/dalewiggins/" target="_blank" rel="noopener noreferrer" data-ga="generate_lead" data-ga-type="contact" data-ga-id="linkedin">Message me there ↗</a>
+      </p>
     </div>
   );
 }

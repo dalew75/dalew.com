@@ -7,7 +7,10 @@ state: live
 kind: apps
 featured: true
 tags: web app, volleyball, mobile
-order: 4
+order: 3
+repo: queen-king
+link: https://queenking.devheap.com
+linkLabel: Open Queen & King
 ---
 ## The idea
 Our Queen & King tournaments ran on a shared Google Sheet that broke whenever two people typed at once. I turned it into an app.

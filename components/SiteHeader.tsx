@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
+import SocialIcon from '@/components/SocialIcon';
+import { SOCIALS } from '@/lib/seo';
 
 const TABS = [
   { href: '/projects', label: 'Projects' },
@@ -28,6 +30,13 @@ export default function SiteHeader({ hasResume }: { hasResume: boolean }) {
           <span className="dot" aria-hidden="true" />
           Dale Wiggins <span className="slash">// builder</span>
         </Link>
+        <nav className="head-socials" aria-label="Social profiles">
+          {SOCIALS.map((s) => (
+            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer me" aria-label={s.label} title={s.label} data-ga="select_content" data-ga-type="social" data-ga-id={s.label}>
+              <SocialIcon name={s.label} />
+            </a>
+          ))}
+        </nav>
         <nav className="tabs" aria-label="Pages">
           {TABS.filter((t) => hasResume || t.href !== '/resume').map((t) => (
             <Link key={t.href} href={t.href} className={t.cta ? 'cta' : undefined} aria-current={current(t.href) ? 'page' : undefined}>

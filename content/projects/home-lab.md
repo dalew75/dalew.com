@@ -7,7 +7,8 @@ state: live
 kind: ai
 featured: true
 tags: AI agents, automation, privacy, NATS
-order: 6
+order: 2
+repo: voice-suite
 ---
 ## The idea
 I wanted one assistant that knows my day, talks to me, and keeps my private data at home. So I built it out of small services that talk to each other.

@@ -2,7 +2,8 @@ import Link from 'next/link';
 import Avatar from '@/components/Avatar';
 import JsonLd from '@/components/JsonLd';
 import ProjectCard from '@/components/ProjectCard';
-import { listProjects, readDoc } from '@/lib/content';
+import { readDoc } from '@/lib/content';
+import { siteProjects } from '@/lib/projects';
 import { PERSON, SITE, pageMeta } from '@/lib/seo';
 
 // Rendered per request so the profile photo is always current, on whichever slot serves it (cheap: no data fetches).
@@ -11,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = pageMeta({ description: SITE.description, path: '/', type: 'profile' });
 
 export default function Home() {
-  const projects = listProjects();
+  const projects = siteProjects();
   const featured = projects.filter((p) => p.featured).slice(0, 3);
   const live = projects.filter((p) => p.state === 'live').length;
   const ticker = (readDoc('now')?.data.ticker || '').split('·').map((s) => s.trim()).filter(Boolean);
@@ -36,7 +37,7 @@ export default function Home() {
               </div>
               <div className="pitch">
                 <p className="lede">
-                  I make games, AI assistants and the small systems that run my own day, after 25 years of building
+                  I make AI assistants, apps and the small systems that run my own day, after 25 years of building
                   software for other people. Let&apos;s work smarter and grow.
                 </p>
                 <div className="actions">
@@ -64,7 +65,7 @@ export default function Home() {
         <div className="stats">
           <div className="stat"><div className="k">years building</div><div className="v">25<small>+</small></div></div>
           <div className="stat"><div className="k">projects live</div><div className="v">{live}<small>/{projects.length}</small></div></div>
-          <div className="stat"><div className="k">league titles</div><div className="v">3<small>⚾</small></div></div>
+          <div className="stat"><div className="k">independent since</div><div className="v">2021</div></div>
           <div className="stat"><div className="k">first website</div><div className="v">1998</div></div>
         </div>
       </section>

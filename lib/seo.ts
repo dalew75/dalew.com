@@ -6,18 +6,19 @@ export const SITE = {
   name: 'Dale Wiggins',
   tagline: "Tell me the problem. I'll build the thing that fixes it.",
   description:
-    'Dale Wiggins builds games, AI assistants and practical tools near Boston. 25+ years of software, now building for himself and for anyone who wants to work smarter.',
+    'Dale Wiggins builds AI assistants, apps and practical tools near Boston. 25+ years of software, now building for himself and for anyone who wants to work smarter.',
   twitter: '@dalew',
   themeColor: '#0a0d12',
 };
 
+// Owner's order (2026-12-04), used by the header icons and the footer alike.
 export const SOCIALS = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dalewiggins/', icon: '/assets/linkedin.png' },
-  { label: 'X', href: 'https://x.com/dalew', icon: '/assets/twitter.ico' },
-  { label: 'Instagram', href: 'https://www.instagram.com/dalew75/', icon: '/assets/instagram.png' },
-  { label: 'GitHub', href: 'https://github.com/dalew75', icon: '/assets/github.ico' },
-  { label: 'Substack', href: 'https://dalew75.substack.com/', icon: '/assets/substack.ico' },
-  { label: 'Facebook', href: 'https://www.facebook.com/dalewig', icon: '/assets/facebook.png' },
+  { label: 'X', href: 'https://x.com/dalew' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dalewiggins/' },
+  { label: 'Facebook', href: 'https://www.facebook.com/dalewig' },
+  { label: 'Instagram', href: 'https://www.instagram.com/dalew75/' },
+  { label: 'Substack', href: 'https://dalew75.substack.com/' },
+  { label: 'GitHub', href: 'https://github.com/dalew75' },
 ];
 
 type PageMeta = {
@@ -30,7 +31,7 @@ type PageMeta = {
 
 // The share card comes from the route's opengraph-image.tsx, which Next links in automatically.
 export function pageMeta({ title, description, path, type = 'website', noindex }: PageMeta): Metadata {
-  const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: games, AI helpers and tools`;
+  const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: AI helpers, apps and tools`;
   return {
     title: { absolute: fullTitle },
     description,
@@ -59,7 +60,7 @@ export const PERSON = {
   '@id': `${SITE.url}/#person`,
   name: 'Dale Wiggins',
   url: SITE.url,
-  jobTitle: 'Software builder: games, AI assistants and tools',
+  jobTitle: 'Software builder: AI assistants, apps and tools',
   description: SITE.description,
   address: { '@type': 'PostalAddress', addressLocality: 'Boston area', addressRegion: 'MA', addressCountry: 'US' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Massachusetts Dartmouth' },

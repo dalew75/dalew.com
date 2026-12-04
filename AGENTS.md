@@ -27,9 +27,38 @@ session (`dw_admin` cookie, HttpOnly; `dw_ui=1` only shows the tools and skips a
 session. Data lives in `DALEW_DATA_DIR` (`~/data/dalew` live, shared by both slots; `~/data/dalew-preview`; `./.data`
 locally, gitignored): `photo.json` (type + base64 image, one file so a change is one rename), `admins.json`,
 `sessions.json` (hashes only). Routes: `/admin/[code]`, `POST /admin/signout`, `PUT|DELETE /api/photo` (admin +
-`x-dalew: 1` header, 3 MB, JPEG/PNG/WebP by magic bytes), `GET /photo`. The home page and the home/About share cards
-render per request so the photo is always current. nginx (droplet `nginx/dalew-website`): 4 MB bodies, `/admin/` out of
-the access log. Tests: `npm test` (`test/data.test.mjs`).
+`x-dalew: 1` header; see Original photo below), `GET /photo`. The home page and the home/About share cards
+render per request so the photo is always current. nginx (droplet `nginx/dalew-website`): 25 MB bodies, `/admin/` out of
+the access log. Tests: `npm test` (`test/*.test.mjs`).
+
+**Original photo:** the upload is one multipart PUT (`photo` = the framer's 256 px copy, public at `/photo`;
+`original` = the file as picked, up to 20 MB, JPEG/PNG/WebP/HEIC/AVIF; `crop`). The original lands in
+`originals/<ts>-<hex>.<ext>` (named in photo.json, previous one deleted) and is served only by the admin-only
+`GET /api/photo/original` (private, no-store). It keeps the camera's EXIF (GPS), so it must never get a public route.
+nginx allows 25 MB for dalew (droplet `nginx/dalew-website`).
+
+## Work With Me form
+
+`components/ContactForm.tsx` (tabs: Guided, Terminal; same answers) → `POST /api/contact` (`lib/contact.ts`: honeypot,
+3 s minimum, 5 per IP an hour, ≤2 links, length caps). Each request is appended to `leads.jsonl` (data dir, 600) first,
+then sent to the owner's notifications as a `message.received` (`platform: dalew.com`, `hint: urgent`, `ai: false`, so
+no cloud AI tags it) via the droplet's local nats-bridge (`DALEW_BRIDGE_URL`, default `http://127.0.0.1:8080/message.received`)
+with the token in `<data dir>/bridge-token`. No token file = saved only. Tokens are made by the owner on the droplet:
+`~/apps/droplet/bin/bridge-token dalew-contact ~/data/dalew/bridge-token` (preview: `dalew-preview-contact
+~/data/dalew-preview/bridge-token`; its titles start with "[preview]"); log it in droplet SECURITY-LOG.md. Admin →
+Requests lists them (`GET /api/contact`, admin only). No email anywhere.
+
+## Projects (picked in Admin)
+
+The site shows the projects the owner ticks and orders in Admin → "Pick and order projects…" (`projects.json` in the
+data dir; `/api/projects`, admin + CSRF header to save). The list to pick from is `catalog.json` + `thumbs/<key>.jpg`,
+made on the workstation by **`scripts/projects-sync --preview --live`** (also `--local`, `--no-shots`): every project in
+the project map (`~/scripts/project-map.d/meta.json`, share-safe descriptions; `excluded` skipped), its last commit
+date, and screenshots of public live URLs only (`link:` in content/projects/*.md with `repo:`, or
+`content/live-sites.json`; never code-gated or private sites). **Re-run it whenever projects change** (new project,
+new live site, big release) so the site stays current. A picked project with a write-up in `content/projects/<slug>.md`
+(matched by `repo:` = its folder name) shows it; others get a page built from the catalog. No `projects.json` = the
+site shows the content/projects files in `order:`. First 3 picked = the home page's featured. Thumbs: `/thumbs/<key>.jpg`.
 
 ## Resume
 

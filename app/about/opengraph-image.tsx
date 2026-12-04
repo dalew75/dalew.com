@@ -7,5 +7,5 @@ export const contentType = OG_TYPE;
 export const dynamic = 'force-dynamic'; // draws the current profile photo
 
 export default function Image() {
-  return ogCard({ label: "// about", title: "About Dale Wiggins", subtitle: "25+ years of software, from travel sites to music discovery, now games and AI helpers. Off the keyboard: baseball, volleyball, tennis.", photo: photoDataUrl() });
+  return ogCard({ label: "// about", title: "About Dale Wiggins", subtitle: "25+ years of software, from travel sites to music discovery, now AI helpers and apps.", photo: photoDataUrl() });
 }

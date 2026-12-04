@@ -6,7 +6,11 @@ status: Ready for game day
 state: live
 kind: apps
 tags: web app, real-time, sports
-order: 3
+order: 4
+featured: true
+repo: superbowl-squares
+link: https://squares.devheap.com
+linkLabel: Open Squares
 ---
 ## The idea
 Every Super Bowl someone runs squares on a whiteboard or a spreadsheet and spends the game doing math. This does the math.

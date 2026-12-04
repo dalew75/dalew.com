@@ -28,7 +28,7 @@ export function readDoc(name: string): Doc | null {
   return existsSync(file) ? parse(name, readFileSync(file, 'utf8')) : null;
 }
 
-export const KINDS = { games: 'Games', apps: 'Apps', ai: 'AI helpers', client: 'Client work' } as const;
+export const KINDS = { apps: 'Apps', ai: 'AI helpers', client: 'Client work', games: 'Games' } as const;
 export type Kind = keyof typeof KINDS;
 export type State = 'live' | 'beta' | 'building';
 
@@ -46,6 +46,14 @@ export type Project = {
   featured: boolean;
   order: number;
   body: string;
+  /** The project's folder name in the owner's projects (project-map key); links a page to the synced catalog. */
+  repo?: string;
+  /** Filled in from the synced catalog (lib/projects.ts). */
+  thumb?: string;
+  updated?: string;
+  area?: string;
+  /** No write-up in content/projects: the page is built from the catalog's one-line description. */
+  generated?: boolean;
 };
 
 export function listProjects(): Project[] {
@@ -65,6 +73,7 @@ export function listProjects(): Project[] {
       linkLabel: d.data.linkLabel || undefined,
       order: Number(d.data.order || 99),
       body: d.body,
+      repo: d.data.repo || undefined,
     }))
     .sort((a, b) => a.order - b.order);
 }

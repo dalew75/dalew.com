@@ -1,9 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { statSync } from 'node:fs';
 import path from 'node:path';
-import { listProjects } from '@/lib/content';
+import { siteProjects } from '@/lib/projects';
 import { readResume } from '@/lib/resume';
 import { abs } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic'; // projects are picked in the Admin panel
 
 // Last change of a content file, so search engines only re-crawl what moved.
 function modified(...files: string[]): Date {
@@ -28,10 +30,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   if (readResume()) {
     pages.push({ url: abs('/resume'), lastModified: modified('content/profile.md', 'content/resume.md'), changeFrequency: 'monthly', priority: 0.6 });
   }
-  for (const p of listProjects()) {
+  for (const p of siteProjects()) {
     pages.push({
       url: abs(`/projects/${p.slug}`),
-      lastModified: modified(`content/projects/${p.slug}.md`),
+      lastModified: p.updated && !Number.isNaN(Date.parse(p.updated)) ? new Date(p.updated) : modified(`content/projects/${p.slug}.md`),
       changeFrequency: 'monthly',
       priority: 0.8,
     });

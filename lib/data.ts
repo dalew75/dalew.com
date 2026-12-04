@@ -2,7 +2,7 @@
 // (/home/dale/data/dalew on the server, shared by both deploy slots; a separate dir for the preview), never in the
 // repo. Locally it defaults to ./.data (gitignored). Server-only.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 export const dataDir = () => resolve(process.env.DALEW_DATA_DIR || join(process.cwd(), '.data'));
@@ -26,10 +26,16 @@ export function writeAtomic(name: string, data: string | Buffer) {
 }
 
 // ---------- Photo ----------
-// One file, photo.json, holds the type and the image (base64), so a change is a single rename: a reader never sees
-// new bytes with an old type. The framer saves a 512 px JPEG (~50-150 KB).
-export type PhotoMeta = { type: string; bytes: number; updatedAt: number };
+// One file, photo.json, holds the type and the public image (base64), so a change is a single rename: a reader never
+// sees new bytes with an old type. The public image is the framer's display-size copy (256 px JPEG, ~20-40 KB). The
+// original upload (full size, EXIF and all) is kept beside it in originals/ and served only to admins
+// (/api/photo/original); photo.json names it, so the rename of photo.json is also what switches originals.
+export type Crop = { sx: number; sy: number; side: number };
+export type OriginalMeta = { file: string; type: string; bytes: number; crop?: Crop | null };
+export type PhotoMeta = { type: string; bytes: number; updatedAt: number; original?: OriginalMeta | null };
 type PhotoFile = PhotoMeta & { data: string };
+const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/avif': 'avif' };
+const ORIGINAL_FILE = /^\d+-[a-f0-9]{8}\.(jpg|png|webp|heic|avif)$/;
 
 let cache: { mtimeMs: number; meta: PhotoMeta; data: Buffer } | null = null;
 
@@ -58,22 +64,116 @@ export function photoDataUrl(): string | null {
   return `data:${p.meta.type};base64,${p.data.toString('base64')}`;
 }
 
-export function savePhoto(data: Buffer, type: string): PhotoMeta {
-  const meta = { type, bytes: data.length, updatedAt: Date.now() };
+const originalPath = (name: string) => join(dataDir(), 'originals', name);
+
+/** Saves the public photo and, optionally, the original upload. The original file is written first; the rename of
+ *  photo.json switches both at once; then the previous original is deleted (only the current one is kept). */
+export function savePhoto(data: Buffer, type: string, original?: { data: Buffer; type: string; crop?: Crop | null } | null): PhotoMeta {
+  const previous = readJson<PhotoFile>('photo.json')?.original?.file;
+  const updatedAt = Date.now();
+  let orig: OriginalMeta | null = null;
+  if (original) {
+    const name = `${updatedAt}-${randomBytes(4).toString('hex')}.${EXT[original.type]}`;
+    const dir = join(dataDir(), 'originals');
+    if (!existsSync(dir)) mkdirSync(dir, { recursive: true, mode: 0o700 });
+    writeAtomic(join('originals', name), original.data);
+    orig = { file: name, type: original.type, bytes: original.data.length, crop: original.crop ?? null };
+  }
+  const meta: PhotoMeta = { type, bytes: data.length, updatedAt, original: orig };
   writeAtomic('photo.json', JSON.stringify({ ...meta, data: data.toString('base64') }));
+  if (previous && previous !== orig?.file && ORIGINAL_FILE.test(previous)) rmSync(originalPath(previous), { force: true });
   return meta;
 }
 
 export function removePhoto() {
+  const previous = readJson<PhotoFile>('photo.json')?.original?.file;
   rmSync(file('photo.json'), { force: true });
+  if (previous && ORIGINAL_FILE.test(previous)) rmSync(originalPath(previous), { force: true });
 }
 
-/** JPEG, PNG or WebP by magic bytes; null for anything else. */
-export function sniffImage(b: Buffer): string | null {
+/** The stored original's details, only when its file is really there (the preview copies photo.json alone). */
+export function originalMeta(): OriginalMeta | null {
+  const o = readPhotoMeta()?.original;
+  return o && ORIGINAL_FILE.test(o.file) && existsSync(originalPath(o.file)) ? o : null;
+}
+
+/** The original upload, for admins only; null when there is none (older photo, the preview, or a bad name). */
+export function readOriginal(): { meta: OriginalMeta; data: Buffer } | null {
+  const o = readPhotoMeta()?.original;
+  if (!o || !ORIGINAL_FILE.test(o.file) || !EXT[o.type]) return null;
+  try {
+    return { meta: o, data: readFileSync(originalPath(o.file)) };
+  } catch {
+    return null;
+  }
+}
+
+/** JPEG, PNG or WebP by magic bytes (plus HEIC and AVIF when `originals` is set: phone photos); else null. */
+export function sniffImage(b: Buffer, originals = false): string | null {
   if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
   if (b.length > 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
   if (b.length > 12 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
+  if (originals && b.length > 12 && b.toString('ascii', 4, 8) === 'ftyp') {
+    const brand = b.toString('ascii', 8, 12);
+    if (/^(heic|heix|heim|heis|mif1|msf1)$/.test(brand)) return 'image/heic';
+    if (/^(avif|avis)$/.test(brand)) return 'image/avif';
+  }
   return null;
+}
+
+// ---------- Work requests (the Work With Me form) ----------
+// Every request is appended to leads.jsonl (600) before the owner is notified, so none is lost if the bridge is down.
+export type Lead = { id: string; at: number; kind: string; need: string; name: string; reach: string; timeline: string; via: string; notified?: boolean };
+
+export function saveLead(lead: Omit<Lead, 'id' | 'at'>, now = Date.now()): Lead {
+  const full: Lead = { id: randomBytes(6).toString('hex'), at: now, ...lead };
+  const dir = dataDir();
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true, mode: 0o700 });
+  appendFileSync(file('leads.jsonl'), JSON.stringify(full) + '\n', { mode: 0o600 });
+  return full;
+}
+
+/** Records that the owner was notified about a saved request (a marker line; readLeads merges it). */
+export function markNotified(id: string) {
+  appendFileSync(file('leads.jsonl'), JSON.stringify({ id, notified: true, marker: true }) + '\n', { mode: 0o600 });
+}
+
+/** Saved requests, newest first. */
+export function readLeads(limit = 100): Lead[] {
+  let text = '';
+  try {
+    text = readFileSync(file('leads.jsonl'), 'utf8');
+  } catch {
+    return [];
+  }
+  const out: Lead[] = [];
+  const byId = new Map<string, Lead>();
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    try {
+      const v = JSON.parse(line);
+      if (v.marker) {
+        const l = byId.get(v.id);
+        if (l) l.notified = true;
+      } else {
+        out.push(v as Lead);
+        byId.set(v.id, v as Lead);
+      }
+    } catch {
+      /* a torn line: skip it */
+    }
+  }
+  return out.reverse().slice(0, limit);
+}
+
+/** The bridge token for notifications (bridge-token file in the data dir), or null: then requests are saved only. */
+export function bridgeToken(): string | null {
+  try {
+    const t = readFileSync(file('bridge-token'), 'utf8').trim();
+    return t || null;
+  } catch {
+    return null;
+  }
 }
 
 // ---------- Admin links and sessions ----------

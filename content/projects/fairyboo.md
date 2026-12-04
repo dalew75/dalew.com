@@ -9,6 +9,7 @@ tags: client work, e-commerce, Next.js
 link: https://fairyboo.art
 linkLabel: Visit the shop
 order: 5
+repo: fairyboo-website
 ---
 ## The idea
 An independent artist needed a real shop: show the work well, take payments, and stay easy to update.
