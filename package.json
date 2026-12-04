@@ -9,7 +9,7 @@
     "lint": "next lint",
     "deploy": "scripts/deploy-remote.sh",
     "test": "node --test test/*.test.mjs",
-    "ssh": "DALEW_SITE_URL=${DALEW_SITE_URL:-http://127.0.0.1:3000} node ssh/server.mjs"
+    "ssh": "DALEW_SITE_URL=${DALEW_SITE_URL:-http://127.0.0.1:3000} node ssh/main.mjs"
   },
   "dependencies": {
     "next": "^14.2.5",

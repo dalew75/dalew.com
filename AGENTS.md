@@ -54,7 +54,7 @@ Requests lists them (`GET /api/contact`, admin only). No email anywhere.
 
 ## SSH app (`ssh dalew.com`)
 
-A public terminal app, not a shell: `ssh/server.mjs` (ssh2; any user name, no password or key; no forwarding, sftp,
+A public terminal app, not a shell: `ssh/main.mjs` → `ssh/server.mjs` (ssh2; any user name, no password or key; no forwarding, sftp,
 agent or x11) runs `ssh/session.mjs` (help, work-with-me, about, now, projects, links, exit; `ssh dalew.com now` prints
 and leaves). Its text comes from the site's `GET /api/terminal` (markdown already turned into terminal text,
 `lib/terminal-text.ts`); work-with-me posts the shared request to `/api/contact` with the visitor's IP in `X-Real-IP`,

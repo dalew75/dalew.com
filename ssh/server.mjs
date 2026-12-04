@@ -169,4 +169,3 @@ export function start(opts = {}) {
   return server;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) start();
