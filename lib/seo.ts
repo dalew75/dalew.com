@@ -11,9 +11,9 @@ export const SITE = {
   themeColor: '#0a0d12',
 };
 
-// The SSH app (ssh/server.mjs), shown on Work With Me. Preview listens on 2222; becomes plain `ssh dalew.com` once the
-// public one takes port 22 (see AGENTS.md, "SSH app").
-export const SSH_COMMAND = 'ssh -p 2222 dalew.com';
+// The SSH app (ssh/server.mjs), shown on Work With Me only when set at build time (DALEW_SSH_COMMAND, e.g.
+// "ssh dalew.com"), so the page never advertises it before it is public. See AGENTS.md, "SSH app".
+export const SSH_COMMAND = process.env.DALEW_SSH_COMMAND || '';
 
 // Owner's order (2026-12-04), used by the header icons and the footer alike.
 export const SOCIALS = [

@@ -101,26 +101,29 @@ export function createSession(o) {
     out();
   }
 
+  // Site text is owner-written, but never let it send terminal control sequences to a visitor (keeps \n and \t).
+  const safe = (v) => String(v ?? '').replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, '');
+
   async function show(cmd) {
     const d = await content();
     if (!d) return out(paint(C.red, "  can't reach the site right now. try again in a minute, or visit https://dalew.com"));
     const w = width();
     const block = (t) => out(wrap(t, w - 2).replace(/^/gm, '  '));
     out();
-    if (cmd === 'about') block(d.about || 'Nothing here yet.');
+    if (cmd === 'about') block(safe(d.about) || 'Nothing here yet.');
     if (cmd === 'now') {
-      block(d.now || 'Nothing here yet.');
-      if (d.nowUpdated) out(paint(C.dim, `\n  updated ${d.nowUpdated}`));
+      block(safe(d.now) || 'Nothing here yet.');
+      if (d.nowUpdated) out(paint(C.dim, `\n  updated ${safe(d.nowUpdated)}`));
     }
     if (cmd === 'projects') {
       for (const p of d.projects || []) {
-        out('  ' + paint(C.bold, p.title) + (p.status ? paint(C.dim, `  · ${p.status}`) : ''));
-        if (p.blurb) out(wrap(p.blurb, w - 4).replace(/^/gm, '    '));
-        out(paint(C.dim, '    ' + p.url));
+        out('  ' + paint(C.bold, safe(p.title)) + (p.status ? paint(C.dim, `  · ${safe(p.status)}`) : ''));
+        if (p.blurb) out(wrap(safe(p.blurb), w - 4).replace(/^/gm, '    '));
+        out(paint(C.dim, '    ' + safe(p.url)));
         out();
       }
     }
-    if (cmd === 'links') for (const l of d.links || []) out('  ' + l.label.padEnd(10) + ' ' + paint(C.cyan, l.href));
+    if (cmd === 'links') for (const l of d.links || []) out('  ' + safe(l.label).padEnd(10) + ' ' + paint(C.cyan, safe(l.href)));
     out();
   }
 
@@ -230,18 +233,23 @@ export function createSession(o) {
     if (closed) return;
     for (const ch of decoder.write(buf)) {
       if (esc) {
-        esc += ch;
-        // CSI/SS3 end on a letter or ~; a lone ESC + one char ends there.
-        if ((esc.length === 2 && ch !== '[' && ch !== 'O') || (esc.length > 2 && /[@-~]/.test(ch))) {
-          if (esc === '\x1b[A' && ask && !line && !busy) {
+        if (ch < ' ' || ch === '\x7f') {
+          // A control key (Enter, ctrl-c, ctrl-d...) ends any unfinished sequence and still counts below.
+          esc = '';
+        } else {
+          esc += ch;
+          // CSI (ESC [) and SS3 (ESC O) end on a letter or ~; ESC + any other char ends there. Capped at 16.
+          const done = (esc.length === 2 && ch !== '[' && ch !== 'O') || (esc.length > 2 && /[@-~]/.test(ch));
+          if (done && (esc === '\x1b[A' || esc === '\x1bOA') && ask && !line && !busy) {
+            // up arrow on an empty answer: back one question
             if (ask.step > 0) ask.step -= 1;
             o.write(o.pty ? '\r\x1b[K' : '');
             askStep();
             prompt();
           }
-          esc = '';
+          if (done || esc.length > 16) esc = '';
+          continue;
         }
-        continue;
       }
       if (skipLF && ch === '\n') {
         skipLF = false;
@@ -287,12 +295,9 @@ export function createSession(o) {
   }
 
   return {
-    start(initial) {
+    async start(initial) {
       banner();
-      if (initial) {
-        line = '';
-        return run(initial).then(prompt);
-      }
+      if (initial) await run(initial);
       prompt();
     },
     onData,

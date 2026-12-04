@@ -146,3 +146,40 @@ test('a session timed like a person passes the real API check; ctrl-c cancels', 
   assert.equal(checkRequest(sent).ok.kind, 'An app or site');
   assert.equal(checkRequest(sent).ok.timeline, 'Exploring');
 });
+
+test('a socket that never speaks SSH, and a login that never opens a terminal, are both dropped', async () => {
+  const quick = start({ port: 0, bind: '127.0.0.1', siteUrl, hostKey: join(mkdtempSync(join(tmpdir(), 'dalew-ssh-')), 'key'), quiet: true, limits: { handshakeMs: 300, noSessionMs: 300 } });
+  await new Promise((r) => (quick.listening ? r() : quick.once('listening', r)));
+  const { createConnection } = await import('node:net');
+  const raw = createConnection(quick.address().port, '127.0.0.1');
+  raw.resume(); // read the server's version line, or 'close' never fires here
+  const t0 = Date.now();
+  await new Promise((r) => raw.on('close', r).on('error', r));
+  assert.ok(Date.now() - t0 < 3000, 'silent socket closed by the handshake deadline');
+  const c = new ssh2.Client();
+  await new Promise((res, rej) => c.on('ready', res).on('error', rej).connect({ host: '127.0.0.1', port: quick.address().port, username: 'x' }));
+  await new Promise((r) => c.on('close', r));
+  quick.close();
+});
+
+test('a stray escape never swallows Enter or ctrl-d', async () => {
+  let ended = false;
+  const lines = [];
+  const s = createSession({ write: (x) => lines.push(x), end: () => (ended = true), ip: '1.1.1.1', siteUrl: 'http://x', pty: true, fetchImpl: async () => new Response('{}', { status: 500 }) });
+  await s.start();
+  await s.onData(Buffer.from('\x1b[12;help\r'));
+  assert.match(lines.join(''), /command not found: elp/, 'the sequence ends at its letter ("h"); the rest and Enter still count');
+  await s.onData(Buffer.from('\x1b[12\rhelp\r'));
+  assert.match(lines.join(''), /where to find me/, 'Enter inside an unfinished sequence ends it and still counts');
+  await s.onData(Buffer.from('\x1b[' + '9'.repeat(10000) + '\x15')); // capped at 16, the rest is typed; ctrl-u clears
+  await s.onData(Buffer.from('\x1b[99\x04'));
+  assert.ok(ended, 'ctrl-d still leaves after an unfinished sequence');
+});
+
+test('site text cannot send control sequences to a visitor', async () => {
+  const lines = [];
+  const s = createSession({ write: (x) => lines.push(x), end() {}, ip: '1.1.1.1', siteUrl: 'http://x', pty: false, fetchImpl: async () => new Response(JSON.stringify({ about: 'hi \x1b]52;c;ZXZpbA==\x07there' })) });
+  await s.once('about');
+  assert.doesNotMatch(lines.join(''), /\x1b|\x07/);
+  assert.match(lines.join(''), /hi \]52;c;ZXZpbA==there/);
+});

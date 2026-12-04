@@ -59,22 +59,27 @@ agent or x11) runs `ssh/session.mjs` (help, work-with-me, about, now, projects, 
 and leaves). Its text comes from the site's `GET /api/terminal` (markdown already turned into terminal text,
 `lib/terminal-text.ts`); work-with-me posts the shared request to `/api/contact` with the visitor's IP in `X-Real-IP`,
 so `DALEW_SITE_URL` must reach Next directly (or a loopback-only nginx listener passing `X-Real-IP` through), never the
-public nginx. Limits: 60 open, 3 per IP, 30 new per IP an hour, 10 min idle, 45 min max. Host key:
+public nginx. Limits (`LIMITS` in `ssh/server.mjs`, counted from the raw TCP connection): 60 open, 3 per address (IPv6:
+per /64), 30 new per address an hour, 20 s to finish the handshake, 30 s to open a terminal, 10 min idle, 45 min max,
+256 KB of unread output and 64 KB of queued input before a visitor is dropped; site text is stripped of control
+characters before it reaches a terminal. Host key:
 `$DALEW_DATA_DIR/ssh_host_ed25519_key` (made on first start; keep it, or visitors get a "host key changed" warning).
 Env: `DALEW_SSH_PORT` (2222), `DALEW_SSH_BIND` (0.0.0.0), `DALEW_SITE_URL`, `DALEW_SSH_LABEL`, `DALEW_SSH_HOST_KEY`.
-Locally: `npm run ssh` with the site on :3000, then `ssh -p 2222 localhost`. The command shown on Work With Me is
-`SSH_COMMAND` in `lib/seo.ts`.
+Locally: `npm run ssh` with the site on :3000, then `ssh -p 2222 localhost`. Work With Me shows the command only when
+the build has `DALEW_SSH_COMMAND` set (e.g. `ssh dalew.com`), so the page never advertises it before it's public.
 
-**Preview (2026-12-04):** pm2 `dalew-ssh-preview` from `~/apps/slots/dalew-preview`, bound to 127.0.0.1:2222 (not
-public), site `http://127.0.0.1:3012`, data `~/data/dalew-preview`. Try it through the admin SSH as a jump host:
-`ssh -J fairyboo.art -p 2222 hi@localhost`. Started by hand (not yet in the droplet's `ecosystem.config.js`).
+**Test copy (2026-12-04):** the shared preview slot was busy with another branch, so this branch runs as its own
+copy: worktree `~/apps/slots/dalew-sshtest`, pm2 `dalew-sshtest-web` (127.0.0.1:3019) and `dalew-ssh-preview`
+(127.0.0.1:2222, not public), data `~/data/dalew-sshtest` (no bridge token: requests are saved, not notified). Try it through the admin SSH as a jump host:
+`ssh -J fairyboo.art -p 2222 hi@localhost`. Started by hand (not in the droplet's `ecosystem.config.js`); remove with `pm2 delete dalew-sshtest-web
+dalew-ssh-preview` and `git worktree remove ~/apps/slots/dalew-sshtest` (in `~/apps/dalew.com`).
 
 **Going live (pending the owner's choice of port):** add a `dalew-ssh` pm2 app to the droplet's `ecosystem.config.js`
 (from the live checkout, data `~/data/dalew`) and a loopback-only nginx listener to `dalew_live` that keeps the
 caller's `X-Real-IP`; then either open 2222 (`ufw allow 2222/tcp`, visitors type `-p 2222`) or give it port 22 for a
 plain `ssh dalew.com`: a DigitalOcean reserved IP for dalew.com, the SSH app bound to the droplet's anchor IP :22 and
 the admin sshd held to the main IP (`ListenAddress <main IP>`). Log either in the droplet SECURITY-LOG.md, then
-set `SSH_COMMAND`.
+set `DALEW_SSH_COMMAND` in the live build env.
 
 ## Projects (picked in Admin)
 

@@ -57,3 +57,27 @@ test('submitRequest sends the same body for every flavor', async () => {
   const down = await submitRequest(good, { via: 'guided', elapsed: 4000, fetchImpl: async () => { throw new Error('x'); } });
   assert.equal(down.ok, false);
 });
+
+test('the browser submit works where AbortSignal.timeout is missing (Safari before 16)', async () => {
+  const orig = AbortSignal.timeout;
+  AbortSignal.timeout = undefined;
+  try {
+    const r = await submitRequest(good, { via: 'guided', elapsed: 4000, fetchImpl: async (_u, init) => (assert.equal(init.signal, undefined), new Response('{"ok":true,"message":"ok"}')) });
+    assert.equal(r.ok, true);
+  } finally {
+    AbortSignal.timeout = orig;
+  }
+});
+
+test('IPv6 visitors are limited per /64, IPv4 per address', async () => {
+  const { ipKey } = await import('../ssh/server.mjs');
+  assert.equal(ipKey('::ffff:1.2.3.4'), '1.2.3.4');
+  assert.equal(ipKey('2001:db8:1:2:aaaa::1'), '2001:db8:1:2::/64');
+  assert.equal(ipKey('2001:0db8:0001:0002:ffff:1:2:3'), '2001:db8:1:2::/64');
+  assert.equal(ipKey('2001:db8::1'), '2001:db8:0:0::/64');
+});
+
+test('markdown becomes terminal text with full links', async () => {
+  const { toText } = await import('../lib/terminal-text.ts');
+  assert.equal(toText('## Hi\n**Bold** and _em_ [Chat](/projects/chat) [https://x.com](https://x.com)\n\n\n\nend', 'https://dalew.com'), '# Hi\nBold and em Chat (https://dalew.com/projects/chat) https://x.com\n\nend');
+});
