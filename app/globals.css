@@ -130,7 +130,7 @@ img { max-width: 100%; height: auto; }
 .cf-tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-2); margin-bottom: 16px; }
 .cf-tabs button { font: 600 0.9rem/1 inherit; font-family: inherit; color: var(--muted); background: none; border: 0; border-radius: 7px; padding: 10px 14px; min-height: 40px; cursor: pointer; }
 .cf-tabs button[aria-selected='true'] { color: var(--bg); background: var(--accent); }
-.cf-tabs button:nth-child(2) { font-family: var(--font-mono), monospace; }
+.cf-tabs button:nth-child(n+2) { font-family: var(--font-mono), monospace; }
 .cf-hp { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
 .cf-guided { display: grid; gap: 16px; }
 .cf-chips { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -151,8 +151,13 @@ img { max-width: 100%; height: auto; }
 .cf .btn[disabled] { opacity: .6; cursor: progress; }
 .cf-err { min-height: 1.2em; margin: 10px 0 0; color: #fca5a5; font-size: 0.9rem; }
 .cf-err:empty { min-height: 0; margin: 0; }
-.cf-ssh { margin: 12px 0 0; color: var(--muted); font-size: 0.88rem; max-width: 760px; }
-.cf-ssh code { color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.cf-sshtab { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); padding: 16px; }
+.cf-sshcmd { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cf-sshcmd code { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono), monospace; font-size: 1rem; color: var(--text); background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; padding: 10px 12px; }
+.cf-sshcmd code span { color: var(--accent); }
+.cf-sshtab ol { margin: 14px 0 0; padding-left: 1.3em; color: var(--muted); line-height: 1.6; }
+.cf-sshtab ol code { color: var(--text); font-family: var(--font-mono), monospace; }
+.cf-sshnote { margin: 12px 0 0; color: var(--muted); font-size: 0.85rem; }
 .cf-note { margin: 10px 0 0; color: var(--muted); font-size: 0.82rem; }
 .cf-done { display: grid; gap: 14px; justify-items: start; padding: 24px 20px; }
 .cf-ok { margin: 0; font-size: 1.1rem; color: var(--live); }

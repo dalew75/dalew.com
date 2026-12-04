@@ -1,19 +1,21 @@
 'use client';
 // The Work With Me request form: two tabs over the same answers. "Guided" is a short form; "Terminal" asks the same
-// questions one at a time like a console (as `ssh dalew.com` does). All of them send through submitRequest in
+// questions one at a time like a console (as `ssh dalew.com` does). A third tab, "SSH", shows how to reach the SSH app
+// (only when the page passes the command, i.e. the build has DALEW_SSH_COMMAND set). All of them send through submitRequest in
 // lib/work-request.mjs to /api/contact, which notifies the owner (no email).
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 // Questions, choices, limits, parsing and the submit call are shared with the SSH app and the API.
 import { EMPTY, KINDS, LIMITS, STEPS, TIMELINES, nextStep, parseAnswer, parseConfirm, submitRequest } from '@/lib/work-request.mjs';
 
 type Answers = typeof EMPTY;
-type Tab = 'guided' | 'terminal';
+type Tab = 'guided' | 'terminal' | 'ssh';
+const LABEL: Record<Tab, string> = { guided: 'Guided', terminal: '>_ Terminal', ssh: '$ ssh' };
 
 declare global {
   interface Window { gtag?: (...a: unknown[]) => void }
 }
 
-export default function ContactForm() {
+export default function ContactForm({ ssh = '' }: { ssh?: string }) {
   const [tab, setTab] = useState<Tab>('guided');
   const [a, setA] = useState<Answers>(EMPTY);
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
@@ -24,11 +26,13 @@ export default function ContactForm() {
     started.current = performance.now();
   }, []);
   const honey = useRef<HTMLInputElement>(null);
-  const tabs = useRef<Record<Tab, HTMLButtonElement | null>>({ guided: null, terminal: null });
+  const tabs = useRef<Record<Tab, HTMLButtonElement | null>>({ guided: null, terminal: null, ssh: null });
 
   const set = (k: keyof Answers, v: string) => setA((p) => ({ ...p, [k]: v }));
 
-  const send = async (via: Tab) => {
+  const order: Tab[] = ssh ? ['guided', 'terminal', 'ssh'] : ['guided', 'terminal'];
+
+  const send = async (via: 'guided' | 'terminal') => {
     setError('');
     setState('sending');
     const out = await submitRequest(a, { via, elapsed: performance.now() - started.current, website: honey.current?.value || '' });
@@ -45,7 +49,8 @@ export default function ContactForm() {
   const onTabKey = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    const next: Tab = tab === 'guided' ? 'terminal' : 'guided';
+    const i = order.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : -1);
+    const next = order[(i + order.length) % order.length];
     setTab(next);
     tabs.current[next]?.focus();
   };
@@ -62,7 +67,7 @@ export default function ContactForm() {
   return (
     <div className="cf">
       <div className="cf-tabs" role="tablist" aria-label="Form style" onKeyDown={onTabKey}>
-        {(['guided', 'terminal'] as Tab[]).map((t) => (
+        {order.map((t) => (
           <button
             key={t}
             ref={(el) => { tabs.current[t] = el; }}
@@ -74,17 +79,48 @@ export default function ContactForm() {
             tabIndex={tab === t ? 0 : -1}
             onClick={() => setTab(t)}
           >
-            {t === 'guided' ? 'Guided' : '>_ Terminal'}
+            {LABEL[t]}
           </button>
         ))}
       </div>
       {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
       <input ref={honey} className="cf-hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <div role="tabpanel" id={`cf-panel-${tab}`} aria-labelledby={`cf-tab-${tab}`}>
-        {tab === 'guided' ? <Guided a={a} set={set} busy={state === 'sending'} onSend={() => send('guided')} /> : <Terminal a={a} set={set} busy={state === 'sending'} onSend={() => send('terminal')} />}
+        {tab === 'guided' && <Guided a={a} set={set} busy={state === 'sending'} onSend={() => send('guided')} />}
+        {tab === 'terminal' && <Terminal a={a} set={set} busy={state === 'sending'} onSend={() => send('terminal')} />}
+        {tab === 'ssh' && <Ssh command={ssh} />}
       </div>
       <p className="cf-err" role="alert">{error}</p>
       <p className="cf-note">Goes only to me (Dale). No mailing lists, nothing shared.</p>
+    </div>
+  );
+}
+
+// How to reach the same questions from a real terminal (ssh/server.mjs). Sends nothing itself.
+function Ssh({ command }: { command: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* no clipboard access: the command is still there to select */
+    }
+  };
+  return (
+    <div className="cf-sshtab">
+      <div className="cf-sshcmd">
+        <code><span aria-hidden="true">$ </span>{command}</code>
+        <button type="button" className="btn" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+      </div>
+      <ol>
+        <li>Open a terminal: Terminal on a Mac, PowerShell on Windows, any shell on Linux.</li>
+        <li>Paste the command and press Enter. Any user name works, no password or key needed.</li>
+        <li>The first time, type <code>yes</code> to trust the server.</li>
+        <li>Type <code>work-with-me</code>: the same questions as here, sent to the same inbox. <code>help</code> lists the rest (<code>about</code>, <code>now</code>, <code>projects</code>, <code>links</code>).</li>
+      </ol>
+      <p className="cf-sshnote">It&apos;s a small app, not a shell: nothing runs on your computer and nothing else is reachable.</p>
     </div>
   );
 }

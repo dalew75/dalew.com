@@ -81,3 +81,10 @@ test('markdown becomes terminal text with full links', async () => {
   const { toText } = await import('../lib/terminal-text.ts');
   assert.equal(toText('## Hi\n**Bold** and _em_ [Chat](/projects/chat) [https://x.com](https://x.com)\n\n\n\nend', 'https://dalew.com'), '# Hi\nBold and em Chat (https://dalew.com/projects/chat) https://x.com\n\nend');
 });
+
+test('the reach question wants the detail itself, not the word "email" or "phone"', () => {
+  const reach = STEPS.find((s) => s.key === 'reach');
+  for (const w of ['email', 'Phone', 'phone number', 'LinkedIn', 'e-mail']) assert.match(parseAnswer(reach, w).hint, /type the address or number itself/);
+  assert.equal(parseAnswer(reach, 'ann@example.com').value, 'ann@example.com');
+  assert.equal(parseAnswer(reach, '555 123 4567').value, '555 123 4567');
+});

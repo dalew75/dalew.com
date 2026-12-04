@@ -87,6 +87,8 @@ test('work-with-me over SSH posts the shared request with the visitor IP', async
   await waitFor(() => out, /your name/);
   sh.write('Ann\r');
   await waitFor(() => out, /reach you/);
+  sh.write('email\r');
+  await waitFor(() => out, /type the address or number itself/);
   sh.write('ann@example.com\r');
   await waitFor(() => out, /timeline\?/);
   sh.write('ASAP\r');

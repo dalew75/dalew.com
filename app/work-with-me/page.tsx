@@ -75,12 +75,7 @@ export default function WorkWithMePage() {
             <h2>Tell me what you need</h2>
           </div>
         </div>
-        <ContactForm />
-        {SSH_COMMAND && (
-          <p className="cf-ssh">
-            Live in a terminal? <code>{SSH_COMMAND}</code> and type <code>work-with-me</code>. Same questions, same inbox.
-          </p>
-        )}
+        <ContactForm ssh={SSH_COMMAND} />
       </section>
 
       <section className="section two">
