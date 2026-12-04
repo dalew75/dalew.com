@@ -32,3 +32,4 @@ lines. Public repo: dates only, no clock times.
 - 2026-11-24 · feat · Security headers (nosniff, referrer policy, no framing), no X-Powered-By; first full slot cycle: stage 77 s, promote/rollback/promote 3–4 s each, 47/47 requests 200 · 8ef79cf
 - 2026-12-03 · feat · Fresh site phase 1: warm-light design, new home (hero, projects, work with me, sports), resume port leak removed, leak guard; preview awaiting approval · - · ba60e5f
 - 2026-12-04 · feat · Dark dashboard redesign: a page per tab (projects + case studies, work with me, about, now, resume), full SEO and social treatment (share cards, structured data, sitemap, robots, manifest, opt-in GA4); preview awaiting approval · 0cfb5f1
+- 2026-12-04 · feature · dalew.com: whoami card up top, live profile photo tool (shared photo-framer, one-time admin links + sessions), photo standard · - · 246ff43
