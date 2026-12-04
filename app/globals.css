@@ -340,6 +340,35 @@ img { max-width: 100%; height: auto; }
 .follow a:hover svg { color: var(--accent); }
 .fine { color: var(--muted); font-size: 0.85rem; margin: 0; }
 
+/* Tip page (/tip) */
+.tip-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.tip-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; font-size: 1.5rem; line-height: 1; }
+.tip-icon img { display: block; width: 28px; height: 28px; border-radius: 6px; }
+.tip-crypto-section { margin-top: 40px; scroll-margin-top: 80px; }
+.tip-crypto { max-width: 860px; }
+.tip-testnet { margin: 0 0 12px; padding: 6px 10px; border: 1px solid var(--beta); border-radius: 8px; color: var(--beta); font-size: 0.8rem; }
+.tip-wallets { margin-bottom: 16px; }
+.tip-wallet-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.tip-wallet-list .btn { cursor: pointer; font: inherit; font-weight: 600; }
+.tip-wallet-list img { border-radius: 4px; }
+.tip-connected { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
+.tip-amount { max-width: 280px; }
+.tip-pay { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; }
+.tip-qr { display: block; width: 232px; height: 232px; border-radius: 12px; background: #fff; }
+.tip-addr { display: grid; gap: 10px; min-width: 0; }
+.tip-addr code { display: block; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-2); font-size: 0.9rem; overflow-wrap: anywhere; user-select: all; }
+.tip-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tip-actions .btn, .tip-send .btn { cursor: pointer; font: inherit; font-weight: 600; }
+.tip-send .btn[disabled] { opacity: .5; cursor: not-allowed; }
+.tip-warn { margin: 0; color: var(--beta); font-size: 0.85rem; }
+.tip-thanks { margin: 14px 0 0; color: var(--live); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .tip-pay { grid-template-columns: 1fr; justify-items: center; }
+  .tip-addr { justify-self: stretch; }
+  .tip-qr { width: min(232px, 100%); height: auto; aspect-ratio: 1; }
+}
+
 @media (max-width: 980px) {
   .head-socials { display: none; }
   .head-socials + .tabs { margin-left: auto; }

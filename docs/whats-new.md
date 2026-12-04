@@ -2,6 +2,10 @@
 
 Newest first. One line per change a visitor can see. Format: `~/.claude/templates/WHATS-NEW.md`.
 
+## 2026-12-04 · Tip jar
+- [tip] **Send a tip page:** one place for every way to say thanks: ☕ buy me a coffee, PayPal, Venmo, or crypto.
+- [tip] **Crypto tips:** pick a chain and token (Bitcoin, Ethereum and its L2s, Polygon, Solana, USDC) for an address and QR code, or connect your browser wallet and send in a click.
+
 ## 2026-12-04 · Dashboard redesign
 - [home] **GitHub activity:** the profile card shows my last ~2 months of GitHub contributions, updated through the day.
 - [home] **New dark look:** a sleek, dashboard-style design with live status on every project.

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import FollowBar from '@/components/FollowBar';
 
 export default function SiteFooter() {
@@ -6,8 +7,7 @@ export default function SiteFooter() {
       <div className="wrap">
         <FollowBar />
         <p className="fine">
-          Like what I make? <a href="https://www.buymeacoffee.com/dalew" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
-          {' '}or <a href="https://www.paypal.com/paypalme/dalew75" target="_blank" rel="noopener noreferrer">send a tip</a>.
+          Like what I make? <Link href="/tip">☕ Send a tip</Link>: coffee, PayPal, Venmo or crypto.
         </p>
         <p className="fine mono">© {new Date().getFullYear()} Dale Wiggins · built near Boston with an AI pair</p>
       </div>

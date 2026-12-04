@@ -60,6 +60,22 @@ new live site, big release) so the site stays current. A picked project with a w
 (matched by `repo:` = its folder name) shows it; others get a page built from the catalog. No `projects.json` = the
 site shows the content/projects files in `order:`. First 3 picked = the home page's featured. Thumbs: `/thumbs/<key>.jpg`.
 
+## Tip jar (/tip)
+
+The footer's "Send a tip" goes to `/tip`: Buy me a coffee, PayPal, Venmo, and crypto (`components/tip/`, `lib/tip/`).
+**The seed never touches this repo, the server or a browser.** It lives only on the owner's workstation, encrypted,
+in the private `tipwallet` tool (`~/dev/github/dalew75/tipwallet`); the owner runs `init`/`export` themselves in a
+terminal (it refuses pipes, so not through Claude). What the site holds is public:
+- `lib/tip/addresses.json` (repo): the mainnet EVM address (one normal wallet address for all EVM chains) and Solana
+  address, written by `tipwallet export --repo`. Empty = that option is hidden.
+- `tip.json` in `DALEW_DATA_DIR` (server only, `tipwallet server`): `{ "btcAccountKey": "zpub…" }`; `/api/tip/btc`
+  derives a new bc1q address per visitor who clicks "Show my Bitcoin address" (counter `tip-btc-index.json`, cookie
+  keeps theirs a day, budgets reuse old ones). The preview's data dir gets `{ "testnet": true, … }`
+  (`tipwallet server --preview`): Bitcoin testnet4, Base Sepolia, Solana devnet. Sweeps must scan Bitcoin 0..`next`
+  from the counter, not a 20-address gap limit (`tipwallet balances` does).
+- USDC addresses in `lib/tip/chains.ts` are Circle's native ones (checked 2026-12-04); change only against Circle's list.
+- `/api/tip/sol` only fetches a recent Solana blockhash for wallet sends (mainnet RPC: `TIP_SOLANA_RPC` or Solana's).
+
 ## Resume
 
 `/resume` renders `content/profile.md` (the owner's own resume: summary, skills, experience, education) with `content/resume.md` at its `<!-- projects -->` line. `resume.md` is only ever talent-agent's approved export (`talent resume export`), never drafts or profile facts: this repo is public, so keep phone, address and the source PDF (`docs/*.pdf`, ignored) out. Neither file = 404 and no link on the home page. Both are read at build time and has to be committed to show on a preview or in production.

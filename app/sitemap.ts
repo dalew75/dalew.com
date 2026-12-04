@@ -26,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: abs('/work-with-me'), lastModified: modified('app/work-with-me/page.tsx'), changeFrequency: 'monthly', priority: 0.9 },
     { url: abs('/about'), lastModified: modified('content/about.md'), changeFrequency: 'monthly', priority: 0.7 },
     { url: abs('/now'), lastModified: modified('content/now.md'), changeFrequency: 'weekly', priority: 0.6 },
+    { url: abs('/tip'), lastModified: modified('app/tip/page.tsx'), changeFrequency: 'yearly', priority: 0.3 },
   ];
   if (readResume()) {
     pages.push({ url: abs('/resume'), lastModified: modified('content/profile.md', 'content/resume.md'), changeFrequency: 'monthly', priority: 0.6 });

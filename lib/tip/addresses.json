@@ -1,0 +1,5 @@
+{
+  "_note": "Public receiving addresses of the tip wallet, written by the owner's local tool (`tipwallet export --repo`). evm must be a normal wallet address (EOA), the same on every EVM chain, never a smart-contract wallet. Empty = that option is hidden on /tip. Never put a seed or private key anywhere in this repo.",
+  "evm": "",
+  "solana": ""
+}
