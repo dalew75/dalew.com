@@ -3,6 +3,7 @@
 Newest first. One line per change a visitor can see. Format: `~/.claude/templates/WHATS-NEW.md`.
 
 ## 2026-12-04 · Dashboard redesign
+- [home] **GitHub activity:** the profile card shows my last ~2 months of GitHub contributions, updated through the day.
 - [home] **New dark look:** a sleek, dashboard-style design with live status on every project.
 - [home] **Profile card up top:** who I am, at a glance, with my photo, right under the menu.
 - [projects] **Projects page:** what I'm building now, led by Chat (my private messenger), with a screenshot and a link to each live site.

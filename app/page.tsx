@@ -1,17 +1,18 @@
 import Link from 'next/link';
 import Avatar from '@/components/Avatar';
+import GithubActivity from '@/components/GithubActivity';
 import JsonLd from '@/components/JsonLd';
 import ProjectCard from '@/components/ProjectCard';
 import { readDoc } from '@/lib/content';
 import { siteProjects } from '@/lib/projects';
 import { PERSON, SITE, pageMeta } from '@/lib/seo';
 
-// Rendered per request so the profile photo is always current, on whichever slot serves it (cheap: no data fetches).
+// Rendered per request so the profile photo is always current, on whichever slot serves it (the GitHub activity graph is cached 30 min).
 export const dynamic = 'force-dynamic';
 
 export const metadata = pageMeta({ description: SITE.description, path: '/', type: 'profile' });
 
-export default function Home() {
+export default async function Home() {
   const projects = siteProjects();
   const featured = projects.filter((p) => p.featured).slice(0, 3);
   const live = projects.filter((p) => p.state === 'live').length;
@@ -35,6 +36,7 @@ export default function Home() {
                   <dt>status</dt><dd className="ok">● open to ideas</dd>
                 </dl>
               </div>
+              <GithubActivity />
               <div className="pitch">
                 <p className="lede">
                   I make AI assistants, apps and the small systems that run my own day, after 25 years of building
