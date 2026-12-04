@@ -30,3 +30,4 @@ lines. Public repo: dates only, no clock times.
 - 2026-11-24 · deploy · Zero-downtime side builds (NEXT_DIST_DIR) · 2812ded (backfilled)
 - 2026-11-24 · milestone · Warm-standby slots: /api/health with slot + sha, stage/peek/promote/rollback; cut over to slot b (switch took 4 s) · b145619, droplet 23cc921
 - 2026-11-24 · feat · Security headers (nosniff, referrer policy, no framing), no X-Powered-By; first full slot cycle: stage 77 s, promote/rollback/promote 3–4 s each, 47/47 requests 200 · 8ef79cf
+- 2026-12-03 · feat · Fresh site phase 1: warm-light design, new home (hero, projects, work with me, sports), resume port leak removed, leak guard; preview awaiting approval · - · ba60e5f
