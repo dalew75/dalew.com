@@ -23,15 +23,27 @@ export function readCollection(dir: string): Doc[] {
     .map((f) => parse(f.replace(/\.md$/, ''), readFileSync(path.join(folder, f), 'utf8')));
 }
 
+export function readDoc(name: string): Doc | null {
+  const file = path.join(process.cwd(), 'content', `${name}.md`);
+  return existsSync(file) ? parse(name, readFileSync(file, 'utf8')) : null;
+}
+
+export const KINDS = { games: 'Games', apps: 'Apps', ai: 'AI helpers', client: 'Client work' } as const;
+export type Kind = keyof typeof KINDS;
+export type State = 'live' | 'beta' | 'building';
+
 export type Project = {
   slug: string;
   title: string;
   icon: string;
   blurb: string;
   status: string;
+  state: State;
+  kind: Kind;
   tags: string[];
   link?: string;
   linkLabel?: string;
+  featured: boolean;
   order: number;
   body: string;
 };
@@ -45,6 +57,9 @@ export function listProjects(): Project[] {
       icon: d.data.icon || '✨',
       blurb: d.data.blurb || '',
       status: d.data.status || '',
+      state: (['live', 'beta', 'building'].includes(d.data.state) ? d.data.state : 'building') as State,
+      kind: (d.data.kind in KINDS ? d.data.kind : 'apps') as Kind,
+      featured: d.data.featured === 'true',
       tags: (d.data.tags || '').split(',').map((t) => t.trim()).filter(Boolean),
       link: d.data.link || undefined,
       linkLabel: d.data.linkLabel || undefined,

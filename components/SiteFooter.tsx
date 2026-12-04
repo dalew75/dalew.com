@@ -9,7 +9,7 @@ export default function SiteFooter() {
           Like what I make? <a href="https://www.buymeacoffee.com/dalew" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
           {' '}or <a href="https://www.paypal.com/paypalme/dalew75" target="_blank" rel="noopener noreferrer">send a tip</a>.
         </p>
-        <p className="fine">© {new Date().getFullYear()} Dale Wiggins · Made near Boston, with an AI pair at my side.</p>
+        <p className="fine mono">© {new Date().getFullYear()} Dale Wiggins · built near Boston with an AI pair</p>
       </div>
     </footer>
   );

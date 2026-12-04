@@ -1,12 +1,21 @@
 # dalew.com
 
-Personal website: Next.js 14 (app router), React 18, TypeScript. Pages are `app/page.tsx` and `app/now/page.tsx`. Static files are in `public/`; e.g. `public/oauth/aiengineerjobs-client.json` is the OAuth client metadata the aiengineerjobs poller (workstation) points at, so it must stay at that URL. `archive/html/` is the old static site, kept for reference and not served.
+Personal website: Next.js 14 (app router), React 18, TypeScript. Pages (one per menu tab): `/`, `/projects` + `/projects/[slug]` (from `content/projects/*.md`), `/work-with-me`, `/about` (`content/about.md`), `/now` (`content/now.md`), `/resume`. Everything under `content/` is public. Static files are in `public/`; e.g. `public/oauth/aiengineerjobs-client.json` is the OAuth client metadata the aiengineerjobs poller (workstation) points at, so it must stay at that URL. `archive/html/` is the old static site, kept for reference and not served.
 
 **Hosting:** the combined droplet (`ssh fairyboo.art`) with **warm-standby slots** (`dalew75/droplet` `lib/slots.sh`, since 2026-11-24): two worktrees of `/home/dale/apps/dalew.com`, `~/apps/slots/dalew-a` (pm2 `dalew-website-a`, 127.0.0.1:3002) and `dalew-b` (`dalew-website-b`, :3005); nginx's upstream `dalew_live` points at the live one. `/api/health` reports `{ok, slot, sha, branch}`; the deploy checks the public one reports the new sha after switching. Server config and the deploy tool live in the `dalew75/droplet` repo (`../droplet`).
 
 ## Production approval
 
 **Never push to production** (`promote`, `latest`, `rollback`, a target deploy) without the owner's final approval after they have been able to preview a preview site (owner, 2026-11-27). Changes go on a branch with a preview (`ssh fairyboo.art '~/apps/droplet/bin/site-preview dalew <branch>'`) and reach `main` only after that approval. This overrides the push and deploy rules below.
+
+## Public-site standard (SEO, sharing, analytics)
+
+Follows skill `web-standard` "Public sites": `lib/seo.ts` (`pageMeta()` per page, site URL, socials, Person JSON-LD),
+`lib/og-card.tsx` + an `opengraph-image.tsx` per route (1200x630, no emoji: next/og would fetch them from a CDN),
+`components/JsonLd.tsx`, `app/sitemap.ts`, `app/robots.ts`, `app/manifest.ts`. **GA4:** set
+`NEXT_PUBLIC_GA_MEASUREMENT_ID=G-…` in the build env; unset = no analytics script at all. Events: `generate_lead`
+(contact links), `select_content` (social links), via `data-ga` attributes. Owner opt-out: open any page once with
+`?owner=1`. Before a preview: `scripts/check-public.sh` (leak guard) and `site-check <url>` (skill web-standard).
 
 ## Resume
 

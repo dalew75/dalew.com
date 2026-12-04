@@ -14,5 +14,5 @@ export default function EmailLink() {
     }
   }, []);
 
-  return <a href="#" id="email-link" ref={emailLinkRef}></a>;
+  return <a href="#" ref={emailLinkRef} data-ga="generate_lead" data-ga-type="contact" data-ga-id="email"></a>;
 }

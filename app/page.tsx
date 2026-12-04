@@ -1,129 +1,100 @@
 import Link from 'next/link';
-import EmailLink from '@/components/EmailLink';
+import JsonLd from '@/components/JsonLd';
 import ProjectCard from '@/components/ProjectCard';
-import { listProjects } from '@/lib/content';
+import { listProjects, readDoc } from '@/lib/content';
+import { PERSON, SITE, pageMeta } from '@/lib/seo';
+
+export const metadata = pageMeta({ description: SITE.description, path: '/', type: 'profile' });
 
 export default function Home() {
   const projects = listProjects();
+  const featured = projects.filter((p) => p.featured).slice(0, 3);
+  const live = projects.filter((p) => p.state === 'live').length;
+  const ticker = (readDoc('now')?.data.ticker || '').split('·').map((s) => s.trim()).filter(Boolean);
+
   return (
     <>
+      <JsonLd data={{ '@type': 'ProfilePage', url: SITE.url, mainEntity: { '@id': PERSON['@id'] } }} />
       <section className="hero">
         <div className="wrap">
           <div>
-            <p className="eyebrow">Hi, I&apos;m Dale 👋</p>
+            <p className="eyebrow">// hi, i&apos;m dale</p>
             <h1>
-              Tell me the problem. I&apos;ll build the thing that{' '}
-              <span className="scribble">
-                fixes it.
-                <svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M2 14 C 40 4, 80 18, 120 9 S 180 6, 198 12" />
-                </svg>
-              </span>
+              Tell me the problem. I&apos;ll build the thing that <span className="hl">fixes it.</span>
             </h1>
             <p className="lede">
-              I make games, AI assistants and the little systems that run my own day, after 25 years of building
-              software for other people. If something&apos;s slowing you down, let&apos;s work smarter and grow
-              together.
+              I make games, AI assistants and the small systems that run my own day, after 25 years of building
+              software for other people. Let&apos;s work smarter and grow.
             </p>
             <div className="actions">
-              <Link href="#making" className="btn btn-primary">See what I&apos;m making</Link>
-              <Link href="#work" className="btn btn-ghost">Work with me</Link>
+              <Link href="/projects" className="btn btn-primary">See what I&apos;m building</Link>
+              <Link href="/work-with-me" className="btn">Work with me →</Link>
             </div>
           </div>
-          <div className="portrait">
-            {/* Placeholder until the owner's photo arrives (public/assets/dale.jpg). */}
-            <div className="portrait-frame" role="img" aria-label="Dale Wiggins">
-              <span className="initials">DW</span>
+          <aside className="idcard" aria-label="At a glance">
+            <div className="bar"><i /><i /><i /><span>whoami</span></div>
+            <div className="body">
+              {/* Monogram until the owner's photo arrives. */}
+              <div className="avatar" role="img" aria-label="Dale Wiggins">DW</div>
+              <dl>
+                <dt>name</dt><dd>Dale Wiggins</dd>
+                <dt>role</dt><dd>builder, independent</dd>
+                <dt>base</dt><dd>Boston area, MA</dd>
+                <dt>stack</dt><dd>TS · Node · AI agents</dd>
+                <dt>status</dt><dd style={{ color: 'var(--live)' }}>● open to ideas</dd>
+              </dl>
             </div>
-            <span className="sticker s1">🤖 AI tinkerer</span>
-            <span className="sticker s2">⚾ 3× champs</span>
-            <span className="sticker s3">🏐 backyard sand court</span>
-          </div>
+          </aside>
         </div>
       </section>
 
-      <section id="making" className="section alt">
+      <section className="wrap" aria-label="Stats">
+        {ticker.length > 0 && (
+          <div className="ticker" aria-label="Now building">
+            <span className="label">NOW</span>
+            <div className="track" aria-hidden="true">
+              <div className="items">
+                {[...ticker, ...ticker].map((t, i) => <span key={i}><b>›</b> {t}</span>)}
+              </div>
+            </div>
+            <span className="skip">{ticker.join(', ')}</span>
+          </div>
+        )}
+        <div className="stats">
+          <div className="stat"><div className="k">years building</div><div className="v">25<small>+</small></div></div>
+          <div className="stat"><div className="k">projects live</div><div className="v">{live}<small>/{projects.length}</small></div></div>
+          <div className="stat"><div className="k">league titles</div><div className="v">3<small>⚾</small></div></div>
+          <div className="stat"><div className="k">first website</div><div className="v">1998</div></div>
+        </div>
+      </section>
+
+      <section className="section">
         <div className="wrap">
           <div className="section-head">
             <div>
-              <h2>What I&apos;m making</h2>
-              <p>Games, apps and helpers, built for me and my friends first, then for anyone who wants them.</p>
+              <p className="eyebrow">// featured</p>
+              <h2>What I&apos;m building</h2>
             </div>
+            <Link href="/projects" className="btn">All projects →</Link>
           </div>
-          <div className="cards">
-            {projects.map((p) => (
-              <ProjectCard key={p.slug} project={p} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="work" className="section">
-        <div className="wrap">
-          <div className="work">
-            <h2>Work with me</h2>
-            <p className="lede">
-              Small business, side project or just a chore that eats your week? I build practical tools and AI
-              helpers that take the busywork off your plate, so you can spend your time on what matters.
-            </p>
-            <ol className="steps">
-              <li>
-                <strong>Tell me what&apos;s slowing you down</strong>
-                <span>A relaxed 30-minute chat about the problem, not the technology.</span>
-              </li>
-              <li>
-                <strong>I build a small first version</strong>
-                <span>Something you can use in days, not months, so we learn fast.</span>
-              </li>
-              <li>
-                <strong>We grow it together</strong>
-                <span>Keep what works, add what&apos;s next, and you own all of it.</span>
-              </li>
-            </ol>
-            <p>
-              Write to me at <EmailLink /> or say hi on{' '}
-              <a href="https://www.linkedin.com/in/dalewiggins/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.
-            </p>
+          <div className="grid">
+            {featured.map((p) => <ProjectCard key={p.slug} project={p} />)}
           </div>
         </div>
       </section>
 
-      <section id="life" className="section alt">
+      <section className="section">
         <div className="wrap">
-          <div className="section-head">
+          <div className="band">
             <div>
-              <h2>Off the keyboard</h2>
-              <p>When I&apos;m not building, I&apos;m usually chasing a ball.</p>
+              <p className="eyebrow">// work with me</p>
+              <h2>Something slowing you down?</h2>
+              <p>
+                I build practical tools and AI helpers for small businesses and busy people: a small first version in
+                days, then we grow it together.
+              </p>
             </div>
-          </div>
-          <div className="stories">
-            <article className="story">
-              <div className="emoji">⚾</div>
-              <div className="big">3 titles</div>
-              <h3>Over Thirty Baseball</h3>
-              <p>
-                I quit after Little League and came back to it in 2018 in Lowell&apos;s Over Thirty leagues. My night
-                team, the Mariners, lost in the semis my first year, then won the championship three years running.
-              </p>
-            </article>
-            <article className="story">
-              <div className="emoji">🏐</div>
-              <div className="big">Since 2008</div>
-              <h3>Volleyball, in our backyard</h3>
-              <p>
-                My wife and I built a sand court at our house in 2008 and put lights in it in 2019, so the games go
-                late. Winters are indoor coed leagues around Littleton and Billerica.
-              </p>
-            </article>
-            <article className="story">
-              <div className="emoji">🎾</div>
-              <div className="big">Sundays</div>
-              <h3>Tennis</h3>
-              <p>
-                Singles in the Tennis Northeast League when I can fit it in, and a standing Sunday-morning doubles
-                group I wouldn&apos;t miss. I even built the scorer we use for Queen &amp; King tournaments.
-              </p>
-            </article>
+            <Link href="/work-with-me" className="btn btn-primary">How it works →</Link>
           </div>
         </div>
       </section>

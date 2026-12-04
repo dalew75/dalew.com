@@ -1,20 +1,13 @@
 import Image from 'next/image';
+import { SOCIALS } from '@/lib/seo';
 
-export const SOCIALS = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dalewiggins/', icon: '/assets/linkedin.png' },
-  { label: 'X', href: 'https://x.com/dalew', icon: '/assets/twitter.ico' },
-  { label: 'Instagram', href: 'https://www.instagram.com/dalew75/', icon: '/assets/instagram.png' },
-  { label: 'GitHub', href: 'https://github.com/dalew75', icon: '/assets/github.ico' },
-  { label: 'Substack', href: 'https://dalew75.substack.com/', icon: '/assets/substack.ico' },
-  { label: 'Facebook', href: 'https://www.facebook.com/dalewig', icon: '/assets/facebook.png' },
-];
-
+// rel="me" lets profile sites verify these links point back to this site.
 export default function FollowBar() {
   return (
     <nav className="follow" aria-label="Follow me">
       {SOCIALS.map((s) => (
-        <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer me">
-          <Image src={s.icon} alt="" width={18} height={18} />
+        <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer me" data-ga="select_content" data-ga-type="social" data-ga-id={s.label}>
+          <Image src={s.icon} alt="" width={16} height={16} />
           {s.label}
         </a>
       ))}
