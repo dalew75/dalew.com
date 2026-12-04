@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import Analytics from '@/components/Analytics';
+import AdminTools from '@/components/AdminTools';
 import OldAnchors from '@/components/OldAnchors';
 import JsonLd from '@/components/JsonLd';
 import { PERSON, SITE } from '@/lib/seo';
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <OldAnchors />
         <Analytics />
+        <AdminTools />
       </body>
     </html>
   );

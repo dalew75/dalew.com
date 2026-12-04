@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Make, list or revoke dalew.com admin links from the workstation: pipes bin/admin-link.mjs to node on the server.
+#   scripts/admin-link new "Dale"              # live site (https://dalew.com), 30 days
+#   scripts/admin-link --preview new "Dale"    # the preview (https://preview.dalew.com), its own admin list
+#   scripts/admin-link list | revoke <id|label>
+# Links are shown once; only a hash is kept. DEPLOY_HOST picks the server (default fairyboo.art).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+host="${DEPLOY_HOST:-fairyboo.art}"
+data='$HOME/data/dalew'
+url=https://dalew.com
+if [ "${1:-}" = "--preview" ]; then shift; data='$HOME/data/dalew-preview'; url=https://preview.dalew.com; fi
+args=""
+for a in "$@"; do args+=" $(printf '%q' "$a")"; done
+exec ssh "$host" "DALEW_DATA_DIR=$data DALEW_URL=$url node --input-type=module - $args" < bin/admin-link.mjs   # server: /usr/bin/node 24, bash

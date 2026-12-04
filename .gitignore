@@ -39,3 +39,6 @@ next-env.d.ts
 
 # private source documents (the site renders content/*.md)
 docs/*.pdf
+
+# live data (photo, admin links): DALEW_DATA_DIR, outside the repo on the server
+/.data/

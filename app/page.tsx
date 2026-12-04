@@ -1,8 +1,12 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import JsonLd from '@/components/JsonLd';
 import ProjectCard from '@/components/ProjectCard';
 import { listProjects, readDoc } from '@/lib/content';
 import { PERSON, SITE, pageMeta } from '@/lib/seo';
+
+// Rendered per request so the profile photo is always current, on whichever slot serves it (cheap: no data fetches).
+export const dynamic = 'force-dynamic';
 
 export const metadata = pageMeta({ description: SITE.description, path: '/', type: 'profile' });
 
@@ -17,34 +21,31 @@ export default function Home() {
       <JsonLd data={{ '@type': 'ProfilePage', url: SITE.url, mainEntity: { '@id': PERSON['@id'] } }} />
       <section className="hero">
         <div className="wrap">
-          <div>
-            <p className="eyebrow">// hi, i&apos;m dale</p>
-            <h1>
-              Tell me the problem. I&apos;ll build the thing that <span className="hl">fixes it.</span>
-            </h1>
-            <p className="lede">
-              I make games, AI assistants and the small systems that run my own day, after 25 years of building
-              software for other people. Let&apos;s work smarter and grow.
-            </p>
-            <div className="actions">
-              <Link href="/projects" className="btn btn-primary">See what I&apos;m building</Link>
-              <Link href="/work-with-me" className="btn">Work with me →</Link>
-            </div>
-          </div>
-          <aside className="idcard" aria-label="At a glance">
+          <article className="idcard" aria-label="Who I am">
             <div className="bar"><i /><i /><i /><span>whoami</span></div>
             <div className="body">
-              {/* Monogram until the owner's photo arrives. */}
-              <div className="avatar" role="img" aria-label="Dale Wiggins">DW</div>
-              <dl>
-                <dt>name</dt><dd>Dale Wiggins</dd>
-                <dt>role</dt><dd>builder, independent</dd>
-                <dt>base</dt><dd>Boston area, MA</dd>
-                <dt>stack</dt><dd>TS · Node · AI agents</dd>
-                <dt>status</dt><dd style={{ color: 'var(--live)' }}>● open to ideas</dd>
-              </dl>
+              <Avatar />
+              <div className="who">
+                <h1>Dale Wiggins</h1>
+                <dl>
+                  <dt>role</dt><dd>builder, independent</dd>
+                  <dt>base</dt><dd>Boston area, MA</dd>
+                  <dt>stack</dt><dd>TS · Node · AI agents</dd>
+                  <dt>status</dt><dd className="ok">● open to ideas</dd>
+                </dl>
+              </div>
+              <div className="pitch">
+                <p className="lede">
+                  I make games, AI assistants and the small systems that run my own day, after 25 years of building
+                  software for other people. Let&apos;s work smarter and grow.
+                </p>
+                <div className="actions">
+                  <Link href="/projects" className="btn btn-primary">See what I&apos;m building</Link>
+                  <Link href="/work-with-me" className="btn">Work with me →</Link>
+                </div>
+              </div>
             </div>
-          </aside>
+          </article>
         </div>
       </section>
 

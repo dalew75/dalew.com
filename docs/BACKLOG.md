@@ -16,9 +16,11 @@ Nothing goes to prod before the owner approves a preview (AGENTS.md).
   select_content events; owner opt-out with ?owner=1. Done
 - DW-6 Resume: indexable, print/PDF button, ":8443" bullet retired in talent-agent (#38). Done
 - DW-7 docs/whats-new.md, this backlog, `scripts/check-public.sh` leak guard. Done
+- DW-8 Home: whoami card at the top (big headline removed); live photo tool (shared photo-framer, one-time admin
+  links, sessions, photo in DALEW_DATA_DIR, photo on the home/About share cards); `npm test`. Done
 
 ## Waiting on the owner
-- DW-10 Headshot for the hero card (and later the share cards)
+- DW-10 Upload a headshot with the Admin tools (admin link from `scripts/admin-link`)
 - DW-11 GA4 measurement ID (or stay without analytics)
 - DW-12 Contact: hello@dalew.com alias, or keep the Gmail
 - DW-13 "Boatie" or "Boaty McBoatface"
@@ -34,3 +36,6 @@ Nothing goes to prod before the owner approves a preview (AGENTS.md).
 - DW-25 Profile copy pack: same photo, bio and link on X, LinkedIn, Instagram, GitHub, Substack
 - DW-26 After launch: Google Search Console (verify, submit sitemap), test shared links, add to site-check runs
 - DW-27 ESLint config so `npm run lint` runs non-interactively
+- DW-28 If a third site needs owner admin, move the admin-link/session code into a shared package
+- DW-29 Live nginx: apply `client_max_body_size 4m` and the `/admin/` no-log block from droplet `nginx/dalew-website`
+  (sudo; at go-live)

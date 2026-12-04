@@ -4,6 +4,7 @@ Newest first. One line per change a visitor can see. Format: `~/.claude/template
 
 ## 2026-12-04 · Dashboard redesign
 - [home] **New dark look:** a sleek, dashboard-style design with live status on every project.
+- [home] **Profile card up top:** who I am, at a glance, with my photo, right under the menu.
 - [projects] **Projects page:** every project in one place, with filters for games, apps, AI helpers and client work.
 - [projects] **A page for each project:** the idea, what I built, the stack and its status.
 - [work] **Work with me page:** how working together goes, what fits, and answers to common questions.

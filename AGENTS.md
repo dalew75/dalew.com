@@ -17,6 +17,20 @@ Follows skill `web-standard` "Public sites": `lib/seo.ts` (`pageMeta()` per page
 (contact links), `select_content` (social links), via `data-ga` attributes. Owner opt-out: open any page once with
 `?owner=1`. Before a preview: `scripts/check-public.sh` (leak guard) and `site-check <url>` (skill web-standard).
 
+## Admin and profile photo
+
+The live site has an owner admin (Admin pill, bottom right) for the profile photo, using the shared
+`packages/photo-framer` (vendored in `lib/vendor/photo-framer.js`; update by copying, don't edit). Sign in with a
+**one-time admin link**: `scripts/admin-link new "Dale"` (live) or `scripts/admin-link --preview new "Dale"` (preview),
+also `list` and `revoke <id|label>`; it runs `bin/admin-link.mjs` on the server over ssh. Opening the link swaps it for a
+session (`dw_admin` cookie, HttpOnly; `dw_ui=1` only shows the tools and skips analytics); revoking the link ends that
+session. Data lives in `DALEW_DATA_DIR` (`~/data/dalew` live, shared by both slots; `~/data/dalew-preview`; `./.data`
+locally, gitignored): `photo.json` (type + base64 image, one file so a change is one rename), `admins.json`,
+`sessions.json` (hashes only). Routes: `/admin/[code]`, `POST /admin/signout`, `PUT|DELETE /api/photo` (admin +
+`x-dalew: 1` header, 3 MB, JPEG/PNG/WebP by magic bytes), `GET /photo`. The home page and the home/About share cards
+render per request so the photo is always current. nginx (droplet `nginx/dalew-website`): 4 MB bodies, `/admin/` out of
+the access log. Tests: `npm test` (`test/data.test.mjs`).
+
 ## Resume
 
 `/resume` renders `content/profile.md` (the owner's own resume: summary, skills, experience, education) with `content/resume.md` at its `<!-- projects -->` line. `resume.md` is only ever talent-agent's approved export (`talent resume export`), never drafts or profile facts: this repo is public, so keep phone, address and the source PDF (`docs/*.pdf`, ignored) out. Neither file = 404 and no link on the home page. Both are read at build time and has to be committed to show on a preview or in production.

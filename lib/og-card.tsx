@@ -11,10 +11,11 @@ type Card = {
   title: string;
   subtitle?: string;
   state?: 'live' | 'beta' | 'building';
+  photo?: string | null; // data: URL of the owner's photo, drawn as a circle
 };
 
 // No emoji here: next/og would fetch emoji images from a CDN while rendering.
-export function ogCard({ label, title, subtitle, state }: Card) {
+export function ogCard({ label, title, subtitle, state, photo }: Card) {
   const stateColor = state === 'live' ? C.live : state === 'beta' ? C.beta : C.accent;
   return new ImageResponse(
     (
@@ -31,7 +32,11 @@ export function ogCard({ label, title, subtitle, state }: Card) {
             <div style={{ display: 'flex', marginLeft: 'auto', color: C.accent }}>{label}</div>
           </div>
           <div style={{ display: 'flex', flex: 1, flexDirection: 'column', justifyContent: 'center', padding: '0 56px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 36 }}>
+              {photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photo} width={168} height={168} alt="" style={{ borderRadius: 84, border: `4px solid ${C.accent}`, objectFit: 'cover' }} />
+              ) : null}
               <div style={{ display: 'flex', fontSize: title.length > 34 ? 62 : 76, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>{title}</div>
             </div>
             {subtitle ? (
