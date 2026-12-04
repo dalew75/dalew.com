@@ -21,7 +21,10 @@ export default function ContactForm() {
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState('');
   const [thanks, setThanks] = useState('');
-  const started = useRef(Date.now());
+  const started = useRef(0);
+  useEffect(() => {
+    started.current = performance.now();
+  }, []);
   const honey = useRef<HTMLInputElement>(null);
   const tabs = useRef<Record<Tab, HTMLButtonElement | null>>({ guided: null, terminal: null });
 
@@ -34,7 +37,7 @@ export default function ContactForm() {
       const r = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...a, kind: a.kind || 'Not sure yet', timeline: a.timeline || 'Exploring', via, started: started.current, website: honey.current?.value || '' }),
+        body: JSON.stringify({ ...a, kind: a.kind || 'Not sure yet', timeline: a.timeline || 'Exploring', via, elapsed: Math.round(performance.now() - started.current), website: honey.current?.value || '' }),
       });
       const out = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(out.error || 'Something went wrong. Please try again.');
@@ -59,7 +62,7 @@ export default function ContactForm() {
     return (
       <div className="cf cf-done" role="status">
         <p className="cf-ok">✓ {thanks}</p>
-        <button type="button" className="btn" onClick={() => { setA(EMPTY); setState('idle'); started.current = Date.now(); }}>Send another</button>
+        <button type="button" className="btn" onClick={() => { setA(EMPTY); setState('idle'); started.current = performance.now(); }}>Send another</button>
       </div>
     );
   }

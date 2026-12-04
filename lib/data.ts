@@ -2,7 +2,7 @@
 // (/home/dale/data/dalew on the server, shared by both deploy slots; a separate dir for the preview), never in the
 // repo. Locally it defaults to ./.data (gitignored). Server-only.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 export const dataDir = () => resolve(process.env.DALEW_DATA_DIR || join(process.cwd(), '.data'));
@@ -82,7 +82,49 @@ export function savePhoto(data: Buffer, type: string, original?: { data: Buffer;
   const meta: PhotoMeta = { type, bytes: data.length, updatedAt, original: orig };
   writeAtomic('photo.json', JSON.stringify({ ...meta, data: data.toString('base64') }));
   if (previous && previous !== orig?.file && ORIGINAL_FILE.test(previous)) rmSync(originalPath(previous), { force: true });
+  pruneOriginals(orig?.file ?? null, updatedAt);
   return meta;
+}
+
+/** Deletes originals no photo.json names (left by two overlapping uploads), once they are a minute old. */
+function pruneOriginals(keep: string | null, now: number) {
+  let names: string[] = [];
+  try {
+    names = readdirSync(join(dataDir(), 'originals'));
+  } catch {
+    return;
+  }
+  const current = readJson<PhotoFile>('photo.json')?.original?.file;
+  for (const n of names) {
+    if (n === keep || n === current || !ORIGINAL_FILE.test(n)) continue;
+    if (now - Number(n.split('-')[0]) > 60000) rmSync(originalPath(n), { force: true });
+  }
+}
+
+/** True when an image carries camera metadata (JPEG APP1 Exif/XMP, PNG eXIf/tEXt/iTXt/zTXt). The public copy must not. */
+export function hasMetadata(b: Buffer): boolean {
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    let i = 2;
+    while (i + 4 <= b.length && b[i] === 0xff) {
+      const marker = b[i + 1];
+      if (marker === 0xda || marker === 0xd9) break; // start of scan / end: no more metadata segments
+      const len = b.readUInt16BE(i + 2);
+      if (marker === 0xe1) return true; // APP1 = Exif or XMP
+      i += 2 + len;
+    }
+    return false;
+  }
+  if (b.length > 8 && b[0] === 0x89 && b.toString('ascii', 1, 4) === 'PNG') {
+    let i = 8;
+    while (i + 8 <= b.length) {
+      const len = b.readUInt32BE(i);
+      const type = b.toString('ascii', i + 4, i + 8);
+      if (['eXIf', 'tEXt', 'iTXt', 'zTXt'].includes(type)) return true;
+      if (type === 'IEND') break;
+      i += 12 + len;
+    }
+  }
+  return false;
 }
 
 export function removePhoto() {
@@ -131,6 +173,15 @@ export function saveLead(lead: Omit<Lead, 'id' | 'at'>, now = Date.now()): Lead 
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true, mode: 0o700 });
   appendFileSync(file('leads.jsonl'), JSON.stringify(full) + '\n', { mode: 0o600 });
   return full;
+}
+
+/** Size of leads.jsonl in bytes (0 when missing). */
+export function leadsBytes(): number {
+  try {
+    return statSync(file('leads.jsonl')).size;
+  } catch {
+    return 0;
+  }
 }
 
 /** Records that the owner was notified about a saved request (a marker line; readLeads merges it). */

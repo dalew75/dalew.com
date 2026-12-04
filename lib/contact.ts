@@ -20,10 +20,11 @@ const clean = (v: unknown, max: number, multiline = false) =>
 
 /** Checks a submitted form. Returns the cleaned request, or an error for the visitor, or `spam` (answered like a
  *  success so bots learn nothing). */
-export function checkRequest(body: Record<string, unknown>, now = Date.now()): { ok: Request } | { error: string } | { spam: true } {
+export function checkRequest(body: Record<string, unknown>): { ok: Request } | { error: string } | { spam: true } {
   if (typeof body.website === 'string' && body.website.trim()) return { spam: true }; // honeypot
-  const started = Number(body.started);
-  if (!Number.isFinite(started) || now - started < 3000) return { spam: true }; // filled in under 3 s
+  // Time on the form, measured in the browser (performance.now), so a visitor's wrong clock can't matter.
+  const elapsed = Number(body.elapsed);
+  if (!Number.isFinite(elapsed) || elapsed < 3000) return { spam: true }; // filled in under 3 s
   const need = clean(body.need, LIMITS.need, true);
   const name = clean(body.name, LIMITS.name);
   const reach = clean(body.reach, LIMITS.reach);
@@ -37,17 +38,25 @@ export function checkRequest(body: Record<string, unknown>, now = Date.now()): {
   return { ok: { kind, need, name, reach, timeline, via } };
 }
 
-// At most 5 requests per IP an hour (memory only; resets on restart, which is fine for a small site).
+// At most 5 requests per visitor (nginx's X-Real-IP) and 30 for the whole site an hour. Memory only; resets on
+// restart, which is fine for a small site. Old visitors are pruned, never all cleared at once.
 const hits = new Map<string, number[]>();
-export function rateLimited(ip: string, now = Date.now(), max = 5, windowMs = 3600000): boolean {
+let site: number[] = [];
+export function rateLimited(ip: string, now = Date.now(), max = 5, siteMax = 30, windowMs = 3600000): boolean {
+  site = site.filter((t) => now - t < windowMs);
   const recent = (hits.get(ip) || []).filter((t) => now - t < windowMs);
-  if (recent.length >= max) {
+  if (recent.length >= max || site.length >= siteMax) {
     hits.set(ip, recent);
     return true;
   }
   recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 5000) hits.clear();
+  site.push(now);
+  hits.delete(ip);
+  hits.set(ip, recent); // re-insert: Map order = least recently seen first
+  for (const key of hits.keys()) {
+    if (hits.size <= 5000) break;
+    hits.delete(key);
+  }
   return false;
 }
 

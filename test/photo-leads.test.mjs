@@ -53,18 +53,17 @@ test('leads: saved 600, newest first, notified marker merged', () => {
 });
 
 test('contact form: checks and spam guards', () => {
-  const now = Date.now();
-  const ok = { kind: 'An AI assistant', need: 'Help me sort my email\u0007 please', name: ' Sam‮ ', reach: 'sam@example.com', timeline: 'ASAP', via: 'terminal', started: now - 10000 };
-  const r = c.checkRequest(ok, now);
+  const ok = { kind: 'An AI assistant', need: 'Help me sort my email\u0007 please', name: ' Sam‮ ', reach: 'sam@example.com', timeline: 'ASAP', via: 'terminal', elapsed: 10000 };
+  const r = c.checkRequest(ok);
   assert.equal(r.ok.name, 'Sam');
   assert.equal(r.ok.need, 'Help me sort my email please');
   assert.equal(r.ok.via, 'terminal');
-  assert.deepEqual(c.checkRequest({ ...ok, website: 'spam' }, now), { spam: true });
-  assert.deepEqual(c.checkRequest({ ...ok, started: now - 500 }, now), { spam: true });
-  assert.deepEqual(c.checkRequest({ ...ok, need: 'http://a http://b http://c spam' }, now), { spam: true });
-  assert.ok('error' in c.checkRequest({ ...ok, reach: '' }, now));
-  assert.ok('error' in c.checkRequest({ ...ok, need: 'short' }, now));
-  assert.equal(c.checkRequest({ ...ok, kind: 'evil', timeline: 'x' }, now).ok.kind, 'Not sure yet');
+  assert.deepEqual(c.checkRequest({ ...ok, website: 'spam' }), { spam: true });
+  assert.deepEqual(c.checkRequest({ ...ok, elapsed: 500 }), { spam: true });
+  assert.deepEqual(c.checkRequest({ ...ok, need: 'http://a http://b http://c spam' }), { spam: true });
+  assert.ok('error' in c.checkRequest({ ...ok, reach: '' }));
+  assert.ok('error' in c.checkRequest({ ...ok, need: 'short' }));
+  assert.equal(c.checkRequest({ ...ok, kind: 'evil', timeline: 'x' }).ok.kind, 'Not sure yet');
 });
 
 test('contact form: rate limit and notification payload', async () => {
@@ -72,6 +71,8 @@ test('contact form: rate limit and notification payload', async () => {
   for (let i = 0; i < 5; i++) assert.equal(c.rateLimited('1.2.3.4', now), false);
   assert.equal(c.rateLimited('1.2.3.4', now), true);
   assert.equal(c.rateLimited('1.2.3.4', now + 3600001), false, 'window passes');
+  for (let i = 0; i < 29; i++) assert.equal(c.rateLimited(`9.9.9.${i}`, now + 3600002), false);
+  assert.equal(c.rateLimited('8.8.8.8', now + 3600003), true, 'site-wide cap of 30 an hour');
   const req = { kind: 'An AI assistant', need: 'Help me sort my email', name: 'Sam', reach: 'sam@example.com', timeline: 'ASAP', via: 'guided' };
   const n = c.notification(req, 'abc', true);
   assert.equal(n.ai, false);
@@ -87,4 +88,11 @@ test('contact form: rate limit and notification payload', async () => {
   }
   assert.equal(sent.init.headers.authorization, 'Bearer tok');
   assert.equal(JSON.parse(sent.init.body).ai, false);
+});
+
+test('public photo: camera metadata is detected', () => {
+  const exif = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x08]), Buffer.from('Exif\0\0'), Buffer.from([0xff, 0xda, 0, 2])]);
+  const clean = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0, 0, 0xff, 0xda, 0, 2])]);
+  assert.equal(data.hasMetadata(exif), true);
+  assert.equal(data.hasMetadata(clean), false);
 });

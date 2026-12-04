@@ -44,15 +44,27 @@ export function readOrder(): string[] | null {
   return s && Array.isArray(s.order) ? s.order.filter((k): k is string => typeof k === 'string' && KEY.test(k)) : null;
 }
 
-/** Saves the owner's pick. Keys must be in the catalog; duplicates dropped; at most 60. */
+/** Projects with a write-up in content/projects that the synced catalog lacks (so they can still be picked). */
+export function docItems(catalog: Catalog | null): CatalogItem[] {
+  const keys = new Set((catalog?.items || []).map((i) => i.key));
+  return listProjects()
+    .filter((p) => !keys.has(p.repo || p.slug))
+    .map((p) => ({ key: p.repo || p.slug, name: p.title, icon: p.icon, desc: p.blurb, cluster: 'sites', area: 'Write-up only', status: p.state === 'live' ? 'public' : 'prototype', url: p.link || null }));
+}
+
+/** Saves the owner's pick. Keys must be in the catalog or have a write-up; duplicates dropped; at most 60. */
 export function saveOrder(order: string[]): string[] {
-  const known = new Set((readCatalog()?.items || []).map((i) => i.key));
+  const catalog = readCatalog();
+  const known = new Set([...(catalog?.items || []), ...docItems(catalog)].map((i) => i.key));
   const clean = [...new Set(order.filter((k) => typeof k === 'string' && known.has(k)))].slice(0, 60);
   writeAtomic('projects.json', JSON.stringify({ order: clean, updatedAt: Date.now() }, null, 2));
   return clean;
 }
 
 export const thumbFile = (key: string) => (KEY.test(key) ? join(dataDir(), 'thumbs', `${key}.jpg`) : null);
+
+/** A thumb is public only while its project is in the catalog with a screenshot. */
+export const thumbAllowed = (key: string) => !!readCatalog()?.items.some((i) => i.key === key && i.thumb);
 const thumbUrl = (i: CatalogItem, v: number) => (i.thumb && existsSync(thumbFile(i.key) || '') ? `/thumbs/${encodeURIComponent(i.key)}.jpg?v=${v}` : undefined);
 
 const KIND_OF: Record<string, Kind> = { games: 'games', sites: 'apps', life: 'apps', media: 'apps', ai: 'ai', speech: 'ai', core: 'ai', inbox: 'ai', trading: 'ai' };

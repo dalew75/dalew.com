@@ -3,23 +3,49 @@
 import { NextResponse } from 'next/server';
 import { currentAdmin } from '@/lib/admin';
 import { checkRequest, notification, notifyOwner, rateLimited } from '@/lib/contact';
-import { bridgeToken, dataDir, markNotified, readLeads, saveLead } from '@/lib/data';
+import { bridgeToken, dataDir, leadsBytes, markNotified, readLeads, saveLead } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
 
 const json = (status: number, body: object) => NextResponse.json(body, { status, headers: { 'cache-control': 'no-store' } });
 const THANKS = { ok: true, message: "Thanks, I got it. I'll get back to you soon." };
 
+const MAX_BODY = 16384;
+const MAX_LEADS_FILE = 5 * 1024 * 1024; // past this the form pauses (check Admin → Requests, then archive the file)
+
+async function readCapped(req: Request): Promise<string | null> {
+  if (Number(req.headers.get('content-length') || 0) > MAX_BODY) return null;
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > MAX_BODY) {
+      await reader.cancel();
+      return null;
+    }
+    parts.push(value);
+  }
+  return Buffer.concat(parts).toString('utf8');
+}
+
 export async function POST(req: Request) {
   // JSON only: a plain cross-site form can't send it without a CORS preflight, which this site never allows.
   if (!(req.headers.get('content-type') || '').startsWith('application/json')) return json(415, { error: 'Send JSON.' });
-  if (Number(req.headers.get('content-length') || 0) > 16384) return json(413, { error: 'That is too long.' });
-  const ip = req.headers.get('x-real-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
-  if (rateLimited(ip)) return json(429, { error: 'Too many requests from here. Try again in an hour.' });
+  // nginx sets X-Real-IP (droplet nginx/dalew-*); nothing else from the client is trusted. Without it in production,
+  // per-visitor limits can't work, so the form stays closed rather than open to floods.
+  // DALEW_LOCAL=1: a local 'next start' with no nginx in front (tests).
+  const ip = req.headers.get('x-real-ip') || (process.env.NODE_ENV === 'production' && process.env.DALEW_LOCAL !== '1' ? null : 'local');
+  if (!ip) return json(503, { error: 'The form is unavailable right now. Please message me on LinkedIn.' });
+  if (leadsBytes() > MAX_LEADS_FILE) return json(503, { error: 'The form is unavailable right now. Please message me on LinkedIn.' });
+  if (rateLimited(ip)) return json(429, { error: 'Too many requests right now. Please try again in an hour.' });
   let body: Record<string, unknown>;
   try {
-    const text = await req.text();
-    if (text.length > 16384) return json(413, { error: 'That is too long.' });
+    const text = await readCapped(req);
+    if (text === null) return json(413, { error: 'That is too long.' });
     body = JSON.parse(text);
   } catch {
     return json(400, { error: 'Something went wrong. Please try again.' });

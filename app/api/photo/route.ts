@@ -3,7 +3,7 @@
 // /api/photo/original) and `crop` (JSON). Guarded by the admin cookie plus a custom header (CSRF guard).
 import { NextResponse } from 'next/server';
 import { currentAdmin, hasCsrfHeader } from '@/lib/admin';
-import { originalMeta, readPhotoMeta, removePhoto, savePhoto, sniffImage, type Crop } from '@/lib/data';
+import { hasMetadata, originalMeta, readPhotoMeta, removePhoto, savePhoto, sniffImage, type Crop } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
 const MAX_BODY = 25 * 1024 * 1024; // nginx allows 25 MB for this site (droplet nginx/dalew-website)
@@ -92,6 +92,8 @@ export async function PUT(req: Request) {
   if (photo.length > MAX_PHOTO) return json(413, { error: 'The framed photo is too big (1 MB at most).' });
   const type = sniffImage(photo);
   if (type !== 'image/jpeg' && type !== 'image/png') return json(415, { error: 'The framed photo must be a JPEG or PNG.' });
+  // The public copy must never carry camera data (GPS): the framer re-draws it on a canvas, and this enforces it.
+  if (hasMetadata(photo)) return json(415, { error: 'The framed photo still has camera data. Use the photo tool.' });
   const meta = savePhoto(photo, type, original);
   return json(200, { photo: { type: meta.type, bytes: meta.bytes, updatedAt: meta.updatedAt }, original: meta.original ? { type: meta.original.type, bytes: meta.original.bytes } : null });
 }

@@ -101,7 +101,10 @@ for (const t of targets) {
   const dir = TARGETS[t];
   const tar = spawnSync('tar', ['-cz', '-C', stage, 'catalog.json', ...(shots ? ['thumbs'] : [])], { maxBuffer: 1 << 28 });
   if (tar.status !== 0) throw new Error('tar failed');
-  const cmd = `umask 077; mkdir -p '${dir}' && tar -xz --no-same-owner -C '${dir}'`;
+  // Unpack beside the data, then swap: thumbs/ is replaced whole, so a site taken off the list loses its screenshot.
+  const cmd = `set -e; umask 077; d='${dir}'; mkdir -p "$d"; rm -rf "$d/.sync"; mkdir "$d/.sync"; tar -xz --no-same-owner -C "$d/.sync"; ` +
+    `mv "$d/.sync/catalog.json" "$d/catalog.json"; if [ -d "$d/.sync/thumbs" ]; then rm -rf "$d/thumbs.old"; ` +
+    `[ -d "$d/thumbs" ] && mv "$d/thumbs" "$d/thumbs.old"; mv "$d/.sync/thumbs" "$d/thumbs"; rm -rf "$d/thumbs.old"; fi; rm -rf "$d/.sync"`;
   const r = t === 'local' ? spawnSync('bash', ['-c', cmd], { input: tar.stdout }) : spawnSync('ssh', [HOST, cmd], { input: tar.stdout });
   console.log(`${t}: ${r.status === 0 ? 'sent' : `FAILED ${r.stderr}`}  (${dir})`);
   if (r.status !== 0) process.exitCode = 1;
