@@ -39,6 +39,10 @@ nginx allows 25 MB for dalew (droplet `nginx/dalew-website`).
 
 ## Work With Me form
 
+**One shared base for every flavor:** `lib/work-request.mjs` (plain ESM) holds the questions (`STEPS`), choices, limits,
+answer parsing, the API's `checkRequest` and `submitRequest`. The Guided and Terminal tabs, the SSH app and the API all
+import it; change the questions or checks there only. `via` is `guided`, `terminal` or `ssh`.
+
 `components/ContactForm.tsx` (tabs: Guided, Terminal; same answers) → `POST /api/contact` (`lib/contact.ts`: honeypot,
 3 s minimum, 5 per IP an hour, ≤2 links, length caps). Each request is appended to `leads.jsonl` (data dir, 600) first,
 then sent to the owner's notifications as a `message.received` (`platform: dalew.com`, `hint: urgent`, `ai: false`, so
@@ -47,6 +51,30 @@ with the token in `<data dir>/bridge-token`. No token file = saved only. Tokens 
 `~/apps/droplet/bin/bridge-token dalew-contact ~/data/dalew/bridge-token` (preview: `dalew-preview-contact
 ~/data/dalew-preview/bridge-token`; its titles start with "[preview]"); log it in droplet SECURITY-LOG.md. Admin →
 Requests lists them (`GET /api/contact`, admin only). No email anywhere.
+
+## SSH app (`ssh dalew.com`)
+
+A public terminal app, not a shell: `ssh/server.mjs` (ssh2; any user name, no password or key; no forwarding, sftp,
+agent or x11) runs `ssh/session.mjs` (help, work-with-me, about, now, projects, links, exit; `ssh dalew.com now` prints
+and leaves). Its text comes from the site's `GET /api/terminal` (markdown already turned into terminal text,
+`lib/terminal-text.ts`); work-with-me posts the shared request to `/api/contact` with the visitor's IP in `X-Real-IP`,
+so `DALEW_SITE_URL` must reach Next directly (or a loopback-only nginx listener passing `X-Real-IP` through), never the
+public nginx. Limits: 60 open, 3 per IP, 30 new per IP an hour, 10 min idle, 45 min max. Host key:
+`$DALEW_DATA_DIR/ssh_host_ed25519_key` (made on first start; keep it, or visitors get a "host key changed" warning).
+Env: `DALEW_SSH_PORT` (2222), `DALEW_SSH_BIND` (0.0.0.0), `DALEW_SITE_URL`, `DALEW_SSH_LABEL`, `DALEW_SSH_HOST_KEY`.
+Locally: `npm run ssh` with the site on :3000, then `ssh -p 2222 localhost`. The command shown on Work With Me is
+`SSH_COMMAND` in `lib/seo.ts`.
+
+**Preview (2026-12-04):** pm2 `dalew-ssh-preview` from `~/apps/slots/dalew-preview`, bound to 127.0.0.1:2222 (not
+public), site `http://127.0.0.1:3012`, data `~/data/dalew-preview`. Try it through the admin SSH as a jump host:
+`ssh -J fairyboo.art -p 2222 hi@localhost`. Started by hand (not yet in the droplet's `ecosystem.config.js`).
+
+**Going live (pending the owner's choice of port):** add a `dalew-ssh` pm2 app to the droplet's `ecosystem.config.js`
+(from the live checkout, data `~/data/dalew`) and a loopback-only nginx listener to `dalew_live` that keeps the
+caller's `X-Real-IP`; then either open 2222 (`ufw allow 2222/tcp`, visitors type `-p 2222`) or give it port 22 for a
+plain `ssh dalew.com`: a DigitalOcean reserved IP for dalew.com, the SSH app bound to the droplet's anchor IP :22 and
+the admin sshd held to the main IP (`ListenAddress <main IP>`). Log either in the droplet SECURITY-LOG.md, then
+set `SSH_COMMAND`.
 
 ## Projects (picked in Admin)
 

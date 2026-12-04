@@ -3,12 +3,13 @@
 import { NextResponse } from 'next/server';
 import { currentAdmin } from '@/lib/admin';
 import { checkRequest, notification, notifyOwner, rateLimited } from '@/lib/contact';
+import { THANKS as THANKS_TEXT } from '@/lib/work-request.mjs';
 import { bridgeToken, dataDir, leadsBytes, markNotified, readLeads, saveLead } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
 
 const json = (status: number, body: object) => NextResponse.json(body, { status, headers: { 'cache-control': 'no-store' } });
-const THANKS = { ok: true, message: "Thanks, I got it. I'll get back to you soon." };
+const THANKS = { ok: true, message: THANKS_TEXT };
 
 const MAX_BODY = 16384;
 const MAX_LEADS_FILE = 5 * 1024 * 1024; // past this the form pauses (check Admin → Requests, then archive the file)

@@ -1,6 +1,6 @@
 import ContactForm from '@/components/ContactForm';
 import JsonLd from '@/components/JsonLd';
-import { PERSON, abs, breadcrumbs, pageMeta } from '@/lib/seo';
+import { PERSON, SSH_COMMAND, abs, breadcrumbs, pageMeta } from '@/lib/seo';
 
 const DESCRIPTION =
   'Hire Dale Wiggins to build practical tools, automations and AI assistants for your small business or project: a small first version in days, then grow it together.';
@@ -76,6 +76,9 @@ export default function WorkWithMePage() {
           </div>
         </div>
         <ContactForm />
+        <p className="cf-ssh">
+          Live in a terminal? <code>{SSH_COMMAND}</code> and type <code>work-with-me</code>. Same questions, same inbox.
+        </p>
       </section>
 
       <section className="section two">

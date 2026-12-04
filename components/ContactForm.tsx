@@ -1,15 +1,13 @@
 'use client';
 // The Work With Me request form: two tabs over the same answers. "Guided" is a short form; "Terminal" asks the same
-// questions one at a time like a console. Either one POSTs to /api/contact, which notifies the owner (no email).
+// questions one at a time like a console (as `ssh dalew.com` does). All of them send through submitRequest in
+// lib/work-request.mjs to /api/contact, which notifies the owner (no email).
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+// Questions, choices, limits, parsing and the submit call are shared with the SSH app and the API.
+import { EMPTY, KINDS, LIMITS, STEPS, TIMELINES, nextStep, parseAnswer, parseConfirm, submitRequest } from '@/lib/work-request.mjs';
 
-const KINDS = ['Automate a chore', 'An app or site', 'An AI assistant', 'Not sure yet'];
-const TIMELINES = ['ASAP', 'This month', 'Exploring'];
-const LIMITS = { need: 2000, name: 80, reach: 120 };
-
-type Answers = { kind: string; need: string; name: string; reach: string; timeline: string };
+type Answers = typeof EMPTY;
 type Tab = 'guided' | 'terminal';
-const EMPTY: Answers = { kind: '', need: '', name: '', reach: '', timeline: '' };
 
 declare global {
   interface Window { gtag?: (...a: unknown[]) => void }
@@ -33,21 +31,15 @@ export default function ContactForm() {
   const send = async (via: Tab) => {
     setError('');
     setState('sending');
-    try {
-      const r = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...a, kind: a.kind || 'Not sure yet', timeline: a.timeline || 'Exploring', via, elapsed: Math.round(performance.now() - started.current), website: honey.current?.value || '' }),
-      });
-      const out = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(out.error || 'Something went wrong. Please try again.');
-      setThanks(out.message || 'Thanks, I got it.');
-      setState('sent');
-      window.gtag?.('event', 'generate_lead', { content_type: 'form', item_id: via });
-    } catch (e) {
-      setError((e as Error).message);
+    const out = await submitRequest(a, { via, elapsed: performance.now() - started.current, website: honey.current?.value || '' });
+    if (!out.ok) {
+      setError(out.error);
       setState('idle');
+      return;
     }
+    setThanks(out.message);
+    setState('sent');
+    window.gtag?.('event', 'generate_lead', { content_type: 'form', item_id: via });
   };
 
   const onTabKey = (e: KeyboardEvent) => {
@@ -143,19 +135,10 @@ function Guided({ a, set, busy, onSend }: Props) {
   );
 }
 
-// The terminal asks one question at a time. Steps with options take a number or a click.
-const STEPS: { key: keyof Answers; ask: string; options?: string[]; min?: number }[] = [
-  { key: 'kind', ask: 'what do you need help with?', options: KINDS },
-  { key: 'need', ask: "describe it. what's slowing you down?", min: 10 },
-  { key: 'name', ask: "who's asking? (your name)", min: 1 },
-  { key: 'reach', ask: 'how do I reach you? (email, phone or LinkedIn)', min: 5 },
-  { key: 'timeline', ask: 'timeline?', options: TIMELINES },
-];
-
+// The terminal asks one question at a time (STEPS). Steps with options take a number or a click.
 function Terminal({ a, set, busy, onSend }: Props) {
   // Resume at the first unanswered step, so answers typed on the Guided tab carry over.
-  const first = STEPS.findIndex((s) => !a[s.key]);
-  const [step, setStep] = useState(first === -1 ? STEPS.length : first);
+  const [step, setStep] = useState(() => nextStep(a));
   const [line, setLine] = useState('');
   const [hint, setHint] = useState('');
   const input = useRef<HTMLInputElement>(null);
@@ -169,29 +152,22 @@ function Terminal({ a, set, busy, onSend }: Props) {
   const cur = STEPS[step];
 
   const answer = (raw: string) => {
-    const v = raw.trim();
     setHint('');
     if (!cur) {
       // Confirm step
-      if (v === '' || /^y(es)?$/i.test(v)) onSend();
-      else if (/^n(o)?$/i.test(v)) setStep(0);
+      const c = parseConfirm(raw);
+      if (c === 'send') onSend();
+      else if (c === 'restart') setStep(0);
       else setHint('type y to send, n to start over');
       setLine('');
       return;
     }
-    if (cur.options) {
-      const n = Number(v);
-      const pick = Number.isInteger(n) && n >= 1 && n <= cur.options.length ? cur.options[n - 1] : cur.options.find((o) => o.toLowerCase() === v.toLowerCase());
-      if (!pick) return setHint(`type 1-${cur.options.length}, or click one`);
-      set(cur.key, pick);
-    } else {
-      if (v.length < (cur.min || 1)) return setHint(cur.key === 'need' ? 'a little more, please' : 'needed so I can reply');
-      set(cur.key, v.slice(0, LIMITS[cur.key as keyof typeof LIMITS] || 2000));
-    }
+    const out = parseAnswer(cur, raw);
+    if ('hint' in out) return setHint(cur.options ? `${out.hint}, or click one` : out.hint);
+    set(cur.key, out.value);
     setLine('');
     // Skip questions already answered (e.g. typed on the Guided tab).
-    const next = STEPS.findIndex((s, i) => i > step && !a[s.key]);
-    setStep(next === -1 ? STEPS.length : next);
+    setStep(nextStep({ ...a, [cur.key]: out.value }, step));
   };
 
   const back = () => {
@@ -244,7 +220,7 @@ function Terminal({ a, set, busy, onSend }: Props) {
           onChange={(e) => setLine(e.target.value)}
           onKeyDown={onKey}
           aria-label={cur ? cur.ask : 'send? y or n'}
-          maxLength={cur?.key === 'need' ? LIMITS.need : 200}
+          maxLength={cur && !cur.options ? cur.max : 200}
           autoComplete="off"
           spellCheck={cur?.key === 'need'}
           disabled={busy}

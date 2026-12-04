@@ -151,6 +151,8 @@ img { max-width: 100%; height: auto; }
 .cf .btn[disabled] { opacity: .6; cursor: progress; }
 .cf-err { min-height: 1.2em; margin: 10px 0 0; color: #fca5a5; font-size: 0.9rem; }
 .cf-err:empty { min-height: 0; margin: 0; }
+.cf-ssh { margin: 12px 0 0; color: var(--muted); font-size: 0.88rem; max-width: 760px; }
+.cf-ssh code { color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
 .cf-note { margin: 10px 0 0; color: var(--muted); font-size: 0.82rem; }
 .cf-done { display: grid; gap: 14px; justify-items: start; padding: 24px 20px; }
 .cf-ok { margin: 0; font-size: 1.1rem; color: var(--live); }
