@@ -3,8 +3,8 @@
 Newest first. One line per change a visitor can see. Format: `~/.claude/templates/WHATS-NEW.md`.
 
 ## 2026-12-04 · Dashboard redesign
-- [work] **Work with me from your terminal:** `ssh dalew.com` opens a small terminal app: type work-with-me for the same questions, plus about, now, projects and links.
-  > In a terminal: ssh dalew.com (preview: port 2222), then type help.
+- [work] **Work with me from your terminal:** `ssh -p 2222 dalew.com` opens a small terminal app: type work-with-me for the same questions, plus about, now, projects and links.
+  > In a terminal: ssh -p 2222 dalew.com, then type help.
 - [home] **New dark look:** a sleek, dashboard-style design with live status on every project.
 - [home] **Profile card up top:** who I am, at a glance, with my photo, right under the menu.
 - [projects] **Projects page:** what I'm building now, led by Chat (my private messenger), with a screenshot and a link to each live site.

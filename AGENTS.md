@@ -74,12 +74,17 @@ copy: worktree `~/apps/slots/dalew-sshtest`, pm2 `dalew-sshtest-web` (127.0.0.1:
 `ssh -J fairyboo.art -p 2222 hi@localhost`. Started by hand (not in the droplet's `ecosystem.config.js`); remove with `pm2 delete dalew-sshtest-web
 dalew-ssh-preview` and `git worktree remove ~/apps/slots/dalew-sshtest` (in `~/apps/dalew.com`).
 
-**Going live (pending the owner's choice of port):** add a `dalew-ssh` pm2 app to the droplet's `ecosystem.config.js`
-(from the live checkout, data `~/data/dalew`) and a loopback-only nginx listener to `dalew_live` that keeps the
-caller's `X-Real-IP`; then either open 2222 (`ufw allow 2222/tcp`, visitors type `-p 2222`) or give it port 22 for a
-plain `ssh dalew.com`: a DigitalOcean reserved IP for dalew.com, the SSH app bound to the droplet's anchor IP :22 and
-the admin sshd held to the main IP (`ListenAddress <main IP>`). Log either in the droplet SECURITY-LOG.md, then
-set `DALEW_SSH_COMMAND` in the live build env.
+**Going live (owner chose port 2222, 2026-12-04: visitors type `ssh -p 2222 dalew.com`):** after the owner approves
+the preview and this branch reaches main:
+1. droplet `ecosystem.config.js`: a `dalew-ssh` pm2 app, `script: ssh/main.mjs`, cwd `~/apps/dalew.com` (the main
+   checkout), env `DALEW_DATA_DIR=/home/dale/data/dalew`, `DALEW_SSH_PORT=2222`, `DALEW_SITE_URL=http://127.0.0.1:3090`,
+   `max_memory_restart: 120M`; restart it after each deploy that changes `ssh/` or `lib/work-request.mjs`.
+2. droplet nginx: a loopback-only server, `listen 127.0.0.1:3090;` → `proxy_pass http://dalew_live;` with
+   `proxy_set_header X-Real-IP $http_x_real_ip;` (keeps the SSH app's visitor IP; never listen on a public address).
+3. `sudo ufw allow 2222/tcp`; log it in the droplet SECURITY-LOG.md.
+4. Build env `DALEW_SSH_COMMAND="ssh -p 2222 dalew.com"` so Work With Me shows the line.
+5. Check from outside: `ssh -p 2222 dalew.com now`, and one work-with-me request reaching the owner's notifications.
+Then remove the test copy (above).
 
 ## Projects (picked in Admin)
 
