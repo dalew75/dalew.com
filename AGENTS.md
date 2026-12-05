@@ -104,6 +104,15 @@ new live site, big release) so the site stays current. A picked project with a w
 (matched by `repo:` = its folder name) shows it; others get a page built from the catalog. No `projects.json` = the
 site shows the content/projects files in `order:`. First 3 picked = the home page's featured. Thumbs: `/thumbs/<key>.jpg`.
 
+**Pictures of private apps (review first):** the source list is `~/.local/share/dalew-shots/sources.json`
+(`$DALEW_SHOTS_DIR`; kept out of this public repo because it names local ports): per project a page on this computer
+(`http://127.0.0.1:<port>`), a public page, or an image in a project's repo (`<repo>/<path>`); never tokens or access
+codes. `scripts/projects-sync review [key…]` captures them into `review/` there with a contact sheet
+`review/index.html`; `projects-sync approve <key…>` / `drop <key…>`. A send includes only approved pictures whose file
+still matches the sha256 recorded at approval (`bin/app-shots.mjs`), so nothing private reaches the site unseen. An app
+that isn't running is skipped (its approved picture stays). Look for personal data (inbox items, names, money,
+hostnames) before approving.
+
 ## Resume
 
 `/resume` renders `content/profile.md` (the owner's own resume: summary, skills, experience, education) with `content/resume.md` at its `<!-- projects -->` line. `resume.md` is only ever talent-agent's approved export (`talent resume export`), never drafts or profile facts: this repo is public, so keep phone, address and the source PDF (`docs/*.pdf`, ignored) out. Neither file = 404 and no link on the home page. Both are read at build time and has to be committed to show on a preview or in production.

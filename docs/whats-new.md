@@ -9,6 +9,8 @@ Newest first. One line per change a visitor can see. Format: `~/.claude/template
   > Work With Me → "$ ssh" tab.
 - [fix] **Clearer contact question:** it now asks you to type your email, phone number or LinkedIn link, and nudges you if you type just "email" or "phone".
   > Terminal tab or ssh: type "email" at the reach-you question.
+- [work] **More project pictures:** projects that live on a phone or a home computer can now show a screenshot too, not only the public websites.
+  > Projects page: cards like Vastward, Hail and Portal.
 - [home] **New dark look:** a sleek, dashboard-style design with live status on every project.
 - [home] **Profile card up top:** who I am, at a glance, with my photo, right under the menu.
 - [projects] **Projects page:** what I'm building now, led by Chat (my private messenger), with a screenshot and a link to each live site.
