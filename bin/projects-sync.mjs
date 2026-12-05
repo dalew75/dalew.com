@@ -79,6 +79,8 @@ async function capture(browser, s) {
       await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
       if (s.waitFor) await page.waitForSelector(s.waitFor, { timeout: 10000 });
       await page.waitForTimeout(1500);
+      for (const sel of s.click) await page.locator(sel).first().click({ timeout: 3000 }).catch(() => console.log(`      ${s.key}: nothing to click for ${sel}`));
+      if (s.click.length) await page.waitForTimeout(500);
       if (s.viewport !== 'phone') return await page.screenshot({ type: 'jpeg', quality: 72 });
       img = { data: await page.screenshot({ type: 'png' }), mime: 'image/png' };
     } finally {

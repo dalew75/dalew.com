@@ -27,7 +27,10 @@ export function parseShots(json) {
       const loop = u.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(u.hostname);
       if (!loop && u.protocol !== 'https:') throw new Error(`app-shots: ${key} url must be http://127.0.0.1 or https`);
       if (/[?&](token|code|key|secret|auth|k|access[_-]?code)=/i.test(u.search)) throw new Error(`app-shots: ${key} url carries a secret-looking parameter`);
-      out.push({ key, url: u.href, viewport, waitFor: s.waitFor || null });
+      // click: page-only steps before the picture (close a pop-up). Never use it to drive an app's shared state.
+      const click = s.click ?? [];
+      if (!Array.isArray(click) || click.length > 5 || click.some((c) => typeof c !== 'string' || !c || c.length > 200)) throw new Error(`app-shots: ${key} click must be up to 5 selectors`);
+      out.push({ key, url: u.href, viewport, waitFor: s.waitFor || null, click });
     } else if (s.file) {
       const f = normalize(s.file);
       if (f.startsWith('/') || f.startsWith('..') || !/\.(png|jpe?g|webp)$/i.test(f)) throw new Error(`app-shots: ${key} file must be <repo>/<path>.png|jpg|webp`);

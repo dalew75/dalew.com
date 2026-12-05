@@ -109,7 +109,9 @@ site shows the content/projects files in `order:`. First 3 picked = the home pag
 (`http://127.0.0.1:<port>`), a public page, or an image in a project's repo (`<repo>/<path>`); never tokens or access
 codes. `scripts/projects-sync review [key…]` captures them into `review/` there with a contact sheet
 `review/index.html`; `projects-sync approve <key…>` / `drop <key…>`. A send includes only approved pictures whose file
-still matches the sha256 recorded at approval (`bin/app-shots.mjs`), so nothing private reaches the site unseen. An app
+still matches the sha256 recorded at approval (`bin/app-shots.mjs`), so nothing private reaches the site unseen. A URL source may list `click` selectors (up to 5) to close a pop-up or open a
+calmer screen first, page-only steps; never ones that change an app's shared state (big-screen's channel is server
+state, so no key presses there). An app
 that isn't running is skipped (its approved picture stays). Look for personal data (inbox items, names, money,
 hostnames) before approving.
 

@@ -14,6 +14,8 @@ const fresh = () => {
 test('parseShots accepts loopback, public https and repo files', () => {
   const list = parseShots({ shots: { a: { url: 'http://127.0.0.1:3000/tv' }, b: { url: 'https://example.com/join', viewport: 'phone' }, c: { file: 'r/x.webp' } } });
   assert.deepEqual(list.map((s) => s.key), ['a', 'b', 'c']);
+  assert.deepEqual(parseShots({ shots: { a: { url: 'http://127.0.0.1:1/', click: ['[aria-label="Close"]'] } } })[0].click, ['[aria-label="Close"]']);
+  assert.throws(() => parseShots({ shots: { a: { url: 'http://127.0.0.1:1/', click: 'x' } } }));
 });
 
 test('no source list or local port lives in this public repo', () => {
